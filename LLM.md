@@ -4,6 +4,10 @@
 **Latest Tag**: v1.26.0
 **Go**: 1.26.1
 
+## November 2026 Module-LWE assessment
+
+The published research does not establish a practical break of Quasar finality. Strict Quasar still combines two lattice legs. Standalone FIPS 205 SLH-DSA is outside that family, but Magnetar's threshold/proof track is unfinished. `luxfi/proofs/lean/Quasar/CapabilityUpgrade.lean` is only an abstract policy-list model, not evidence that Polaris Max is production-ready; no Magnetar-based upgrade is recommended. See `README.md` for scope and sources.
+
 ## Quasar Family of Consensus
 
 The consensus system provides two modes (linear and DAG) with optional

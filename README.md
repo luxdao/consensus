@@ -47,6 +47,19 @@ Quasar is the consensus engine for the Lux network. It provides unified
 consensus for linear chains (P-Chain, C-Chain) and DAG chains (X-Chain) with
 post-quantum finality via three independent cryptographic signing paths.
 
+### November 2026 Module-LWE assessment
+
+The November 30 research does not establish a practical break of Quasar finality.
+Hybrid checkpoint policy permits Pulsar or its ML-DSA rollup alternative.
+Strict Quasar requires Beam, Pulsar and Corona. The two lattice signatures
+share a hardness family. Standalone FIPS 205 SLH-DSA is hash-based and outside
+this result, but Magnetar's threshold/proof track is unfinished. This
+assessment covers source policies; active mainnet policy requires deployment
+verification. The abstract epoch-policy model is not Magnetar implementation
+or production-readiness evidence, and no Polaris Max upgrade is recommended.
+
+[Policy definitions](protocol/quasar/cert_policy_table.go) · [Anthropic Paper 1](https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/lattices/papers/01-quasi-polynomial-quantum-algorithms.pdf) · [CIRG assessment](https://cirg.org/statements/1/)
+
 ### Sub-Protocols
 
 | Protocol | Role | Package |
