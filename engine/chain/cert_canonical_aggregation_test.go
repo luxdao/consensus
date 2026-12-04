@@ -22,8 +22,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/config"
+	"lux.network/ids"
 )
 
 // wrapperOf builds a consensus Block that is one OUTER proposervm envelope over a shared

@@ -13,8 +13,8 @@ needs no secret, so there is nothing for a leader to be.
 This page is the rule. [Conformance](/docs/conformance) is the record of who
 currently reproduces it.
 
-Go is the network. `luxfi/node` runs mainnet, testnet and devnet, and
-`github.com/luxfi/consensus/engine/chain` is the engine it builds:
+Go is the network. `lux.network/node` runs mainnet, testnet and devnet, and
+`lux.network/consensus/engine/chain` is the engine it builds:
 `chains/manager.go` calls `consensuschain.NewRuntime` and injects a BLS
 `VoteVerifier`. Everything below is read out of that package.
 
@@ -42,7 +42,7 @@ local execution; export requires quasar; quantum irreversibility requires horizo
 
 The names are the lowercase strings used verbatim in RPC status and metrics.
 
-Source: [`engine/chain/finality.go`](https://github.com/luxfi/consensus/blob/main/engine/chain/finality.go).
+Source: [`engine/chain/finality.go`](https://github.com/luxdao/consensus/blob/main/engine/chain/finality.go).
 
 ## What a validator signs
 
@@ -89,7 +89,7 @@ re-presented as certifying under R′: every signature was over R. This turns
 enforced property — a later stake change cannot retroactively flip a correct
 certificate, and a certificate cannot be laundered across epochs.
 
-Source: [`engine/chain/cert.go`](https://github.com/luxfi/consensus/blob/main/engine/chain/cert.go).
+Source: [`engine/chain/cert.go`](https://github.com/luxdao/consensus/blob/main/engine/chain/cert.go).
 
 ## The signature
 
@@ -204,8 +204,8 @@ deep β at zero margin.
 Beyond crash tolerance nova pauses fail-closed — no ignition, so no acceptance, so
 no fork — and resumes the instant a node returns.
 
-Sources: [`config/quorum_threshold.go`](https://github.com/luxfi/consensus/blob/main/config/quorum_threshold.go),
-[`engine/chain/quorum.go`](https://github.com/luxfi/consensus/blob/main/engine/chain/quorum.go).
+Sources: [`config/quorum_threshold.go`](https://github.com/luxdao/consensus/blob/main/config/quorum_threshold.go),
+[`engine/chain/quorum.go`](https://github.com/luxdao/consensus/blob/main/engine/chain/quorum.go).
 
 ## The accept threshold per round
 
@@ -243,7 +243,7 @@ returns 15 at phase 0 with k = 20, which is a fork, not a rounding difference.
 The phase advances once per counted round, past the k-vote gate. Advancing per vote
 runs it k times too fast and puts two nodes one round apart on different θ.
 
-Source: [`protocol/wave/fpc/fpc.go`](https://github.com/luxfi/consensus/blob/main/protocol/wave/fpc/fpc.go).
+Source: [`protocol/wave/fpc/fpc.go`](https://github.com/luxdao/consensus/blob/main/protocol/wave/fpc/fpc.go).
 
 ## Committee parameters
 
@@ -296,8 +296,8 @@ through the node layer, the engine certificate upgrades to carry the weighted
 certificate as its witness with no change to the rule. One rule; the witness format
 is orthogonal and forward-compatible.
 
-Sources: [`protocol/quasar/doc.go`](https://github.com/luxfi/consensus/blob/main/protocol/quasar/doc.go),
-[`engine/chain/quasar.go`](https://github.com/luxfi/consensus/blob/main/engine/chain/quasar.go).
+Sources: [`protocol/quasar/doc.go`](https://github.com/luxdao/consensus/blob/main/protocol/quasar/doc.go),
+[`engine/chain/quasar.go`](https://github.com/luxdao/consensus/blob/main/engine/chain/quasar.go).
 
 ## The standard as data
 

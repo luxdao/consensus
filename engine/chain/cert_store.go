@@ -35,7 +35,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // CertStore is the durable home for finality certs, keyed by the DECISION each

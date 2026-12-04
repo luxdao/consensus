@@ -3,9 +3,9 @@
 
 // Death test for the Quasar cutover. After the March 3, 2026
 // PQ-consensus architecture freeze, Quasar consumes its threshold
-// kernel through `luxfi/threshold` (which routes via the LSS
-// adapters to luxfi/pulsar and luxfi/lens). Direct imports of
-// `github.com/luxfi/nasua/threshold` from this package are
+// kernel through `lux.network/threshold` (which routes via the LSS
+// adapters to lux.network/pulsar and lux.network/lens). Direct imports of
+// `lux.network/nasua/threshold` from this package are
 // forbidden — they bypass the LSS lifecycle (Generation, snapshot
 // history, rollback) and skip the Pulsar key-era binding.
 //
@@ -27,7 +27,7 @@ import (
 )
 
 // TestNoCoronaDirectImport — fails if any non-test .go file in this
-// package imports `github.com/luxfi/nasua/...` or invokes
+// package imports `lux.network/nasua/...` or invokes
 // corona.GenerateKeys (matched as a selector expression
 // `corona.GenerateKeys(...)` regardless of the package alias).
 //
@@ -47,13 +47,13 @@ func TestNoCoronaDirectImport(t *testing.T) {
 		t.Fatalf("no .go files found in %s", pkgDir)
 	}
 
-	const forbiddenImportPrefix = "github.com/luxfi/nasua"
+	const forbiddenImportPrefix = "lux.network/nasua"
 
 	fset := token.NewFileSet()
 	var violations []string
 	for _, f := range matches {
 		// Skip *this* file from the import scan because we name
-		// `github.com/luxfi/nasua` in this comment / string
+		// `lux.network/nasua` in this comment / string
 		// literals as part of the death-test guard — the regex /
 		// fixture below would match itself otherwise.
 		base := filepath.Base(f)
@@ -119,7 +119,7 @@ func TestNoCoronaDirectImport(t *testing.T) {
 	if len(violations) > 0 {
 		t.Fatalf("Quasar must not import corona directly after the "+
 			"Mar-3-2026 PQ-consensus architecture freeze. The kernel "+
-			"is consumed via github.com/luxfi/threshold (LSS-Pulsar "+
+			"is consumed via lux.network/threshold (LSS-Pulsar "+
 			"and LSS-Lens adapters) only.\n\nViolations:\n  %s",
 			strings.Join(violations, "\n  "))
 	}

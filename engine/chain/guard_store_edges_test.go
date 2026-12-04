@@ -19,7 +19,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // TestAPersistThatCannotWriteDoesNotAdvanceTheFloor is the sharpest of these.

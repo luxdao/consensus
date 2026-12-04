@@ -5,7 +5,7 @@ import (
 	"math/big"
 	"testing"
 
-	"github.com/luxfi/consensus/ai"
+	"lux.network/consensus/ai"
 )
 
 func TestAIAgentCreation(t *testing.T) {

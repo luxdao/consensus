@@ -3,7 +3,7 @@ package flare
 import (
 	"testing"
 
-	"github.com/luxfi/consensus/core/dag"
+	"lux.network/consensus/core/dag"
 )
 
 type testVertex struct {

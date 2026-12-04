@@ -5,7 +5,7 @@ package quasar
 
 // mithril_committee.go — the size bound on a Pulsar (ML-DSA / FIPS-204) signing
 // committee when its group key is produced by the DEALERLESS Replicated Secret
-// Sharing DKG (Mithril, ePrint 2026/013; luxfi/dkg/rss, luxfi/pulsar v1.5.0+).
+// Sharing DKG (Mithril, ePrint 2026/013; lux.network/dkg/rss, lux.network/pulsar v1.5.0+).
 //
 // # The bound
 //
@@ -17,7 +17,7 @@ package quasar
 //	2 ≤ T ≤ N ≤ MithrilMaxCommittee   (= rss.MaxParties = 6).
 //
 // This file is the ONE consensus-side place that bound is enforced; the
-// canonical numbers live in luxfi/dkg/rss (DRY — never re-typed here).
+// canonical numbers live in lux.network/dkg/rss (DRY — never re-typed here).
 //
 // # Why a small Pulsar signing committee is SOUND (the security argument)
 //
@@ -53,7 +53,7 @@ package quasar
 import (
 	"fmt"
 
-	"github.com/luxfi/dkg/rss"
+	"lux.network/dkg/rss"
 )
 
 const (
@@ -73,7 +73,7 @@ const (
 //     Lux deliberately operates SMALL signing committees (see the design note
 //     above): the chain's security budget lives in Avalanche subsampling +
 //     rotation + multi-committee certs, not in a large signing group. This cap
-//     is the consensus operating point, not a crypto limit — luxfi/dkg/rss
+//     is the consensus operating point, not a crypto limit — lux.network/dkg/rss
 //     itself admits any norm-viable committee up to MaxBitmaskParties = 63.
 //  2. The canonical crypto bound rss.ValidateCommittee (2 ≤ T ≤ N and
 //     τ·C(N,N−T+1)·η < γ2) — the one definition of "stock-FIPS-204-signable",

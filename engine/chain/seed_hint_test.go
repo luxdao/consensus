@@ -6,7 +6,7 @@ package chain
 import (
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // The recovery hint is this node's own applied head — a local guess about what the

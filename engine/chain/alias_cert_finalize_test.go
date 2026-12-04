@@ -33,12 +33,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/core/slashing"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/consensus/core/slashing"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
-// innerVM models the inner EXECUTION VM's accepted head — the luxfi/evm (coreth-lineage)
+// innerVM models the inner EXECUTION VM's accepted head — the lux.network/evm (coreth-lineage)
 // lastAccepted the proposervm cascades into via postForkBlock.Accept → acceptInnerBlk →
 // Tree.Accept(innerBlk). Its head advances ONLY when a wrapping outer block's Accept is
 // called, which is exactly the propagation the EVM-accept-gap fix restores.

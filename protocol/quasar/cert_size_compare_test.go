@@ -7,7 +7,7 @@ import (
 	"encoding/gob"
 	"testing"
 
-	coronaThreshold "github.com/luxfi/threshold/protocols/corona"
+	coronaThreshold "lux.network/threshold/protocols/corona"
 )
 
 // TestCoronaCertSize_BinaryVsGob measures the on-wire Pulsar/Corona

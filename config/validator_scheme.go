@@ -8,14 +8,14 @@
 // owns the rule "the NodeID scheme on the wire MUST match the scheme
 // pinned by the chain profile, unless classical-compat is on".
 //
-// The matching wire byte enum is luxfi/ids.NodeIDScheme. The two enums
+// The matching wire byte enum is lux.network/ids.NodeIDScheme. The two enums
 // share the same numeric assignment by design (0x42 = ML-DSA-65,
 // 0x43 = ML-DSA-87, 0x90 = secp256k1 classical-compat-unsafe), so the
 // byte itself reads identically in every transcript. SigSchemeID names
 // the signature primitive; NodeIDScheme names the identity-derivation
 // primitive; the wire byte is shared because the two travel together.
 //
-// This file deliberately does NOT import luxfi/ids — consensus/config
+// This file deliberately does NOT import lux.network/ids — consensus/config
 // sits below ids in the dependency graph. The cross-axis check is
 // performed by callers (peer/upgrader.go, vms/proposervm/block) that
 // import both packages; this file owns the byte-level rule.
@@ -31,7 +31,7 @@ import (
 // identity. It is the single source of truth for "what NodeIDScheme MUST
 // a peer present in this chain's handshake / validator registration /
 // block-proposer attribution". The wire byte is shared with
-// luxfi/ids.NodeIDScheme so a verifier can match without conversion.
+// lux.network/ids.NodeIDScheme so a verifier can match without conversion.
 //
 // Type alias — not a new struct field. The pinned scheme is the
 // IdentitySchemeID byte the profile already carries; this alias names
@@ -105,7 +105,7 @@ func (p *ChainSecurityProfile) AcceptsValidatorScheme(
 
 // IsClassicalCompatUnsafe reports whether this SigSchemeID is in the
 // classical compat block (0x90+). Mirrors the matching helper on
-// luxfi/ids.NodeIDScheme. The wire byte is shared between the two
+// lux.network/ids.NodeIDScheme. The wire byte is shared between the two
 // enums; both enums classify the byte identically.
 //
 // At present the only enrolled classical byte is secp256k1 (0x90);
@@ -115,7 +115,7 @@ func (s SigSchemeID) IsClassicalCompatUnsafe() bool {
 }
 
 // sigSchemeSecp256k1Classical is the SigSchemeID byte that mirrors
-// luxfi/ids.NodeIDSchemeSecp256k1 (0x90). Named at this package level
+// lux.network/ids.NodeIDSchemeSecp256k1 (0x90). Named at this package level
 // so the byte assignment lives in one place and the wire enums stay
 // aligned.
 //
@@ -129,7 +129,7 @@ const sigSchemeSecp256k1Classical SigSchemeID = 0x90
 // AcceptsValidatorScheme and by node-level callers that funnel the
 // cross-axis check through this single error.
 //
-// Mirrors luxfi/ids.ErrNodeIDSchemeMismatch; consumers that need to
+// Mirrors lux.network/ids.ErrNodeIDSchemeMismatch; consumers that need to
 // match either error MAY wrap both. The errors are not identical
 // because they live in different packages — one is the wire-decode
 // gate (ids), the other is the chain-profile gate (consensus/config).

@@ -5,7 +5,7 @@
 //!
 //! A certificate is the only evidence that a block was accepted, so this module
 //! is the whole of the accept rule. It is a port of
-//! `github.com/luxfi/consensus/engine/chain.QuorumCert`, clause for clause, and
+//! `lux.network/consensus/engine/chain.QuorumCert`, clause for clause, and
 //! `tests/cert.rs` holds it there.
 //!
 //! The rule, stated once:
@@ -58,7 +58,7 @@ use crate::pop::{self, PopError};
 /// pass — the two would not be the same standard. One width, from one home.
 pub use crate::pop::NodeId;
 
-/// The ciphersuite Lux signs consensus votes under, from `luxfi/crypto/bls`.
+/// The ciphersuite Lux signs consensus votes under, from `lux.network/crypto/bls`.
 /// Public keys are compressed G1 (48 bytes) and signatures compressed G2 (96),
 /// which is blst's `min_pk`.
 ///

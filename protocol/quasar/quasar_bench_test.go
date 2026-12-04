@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/mldsa"
+	"lux.network/crypto/bls"
+	"lux.network/crypto/mldsa"
 )
 
 // =============================================================================
@@ -534,7 +534,7 @@ func BenchmarkMLDSAVerification(b *testing.B) {
 // =============================================================================
 
 // NOTE: Post-quantum threshold benchmarks live in the Pulsar package at
-// github.com/luxfi/corona/threshold. The quasar package uses that real
+// lux.network/corona/threshold. The quasar package uses that real
 // implementation via the Signer type in quasar.go.
 
 // =============================================================================

@@ -49,8 +49,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 // ErrBootstrapBlockRejected is returned by AcceptBootstrapBlock when the fetched

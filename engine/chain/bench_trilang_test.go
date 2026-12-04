@@ -30,8 +30,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/ids"
+	"lux.network/crypto/bls"
+	"lux.network/ids"
 )
 
 // benchCommitteeSizes are the committee sizes every leg reports. 41 is the size

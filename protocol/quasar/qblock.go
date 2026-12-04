@@ -28,7 +28,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/luxfi/consensus/config"
+	"lux.network/consensus/config"
 )
 
 // QBlock is a single Q-Chain finality block per HIP-0079 §"Q-Block structure".
@@ -420,7 +420,7 @@ type AcceptanceContext struct {
 	NetworkPolicy NetworkPolicy
 
 	// ThresholdVerifier is the committee threshold predicate. Required.
-	// The reference implementation lives in luxfi/pulsar; this package
+	// The reference implementation lives in lux.network/pulsar; this package
 	// depends on the interface, not the implementation.
 	ThresholdVerifier ThresholdVerifier
 
@@ -429,7 +429,7 @@ type AcceptanceContext struct {
 }
 
 // Verifier is the Pulsar-M threshold signature verifier interface used
-// by AcceptQBlock. The reference implementation lives in luxfi/pulsar
+// by AcceptQBlock. The reference implementation lives in lux.network/pulsar
 // — this package stays below pulsar in the module graph.
 type Verifier interface {
 	// Verify returns true iff sig is a valid Pulsar-M threshold signature

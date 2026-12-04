@@ -3,10 +3,10 @@ package sender
 import (
 	"context"
 
-	"github.com/luxfi/consensus/core/router"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/warp"
+	"lux.network/consensus/core/router"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/warp"
 )
 
 // Sender sends messages

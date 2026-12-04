@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/consensus/config"
+	"lux.network/consensus/config"
 )
 
 // quasarEngine implements the Engine interface.

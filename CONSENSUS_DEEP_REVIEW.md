@@ -472,8 +472,8 @@ t.pendingBlocks[vmBlock.ID()] = &PendingBlock{...}  // ⚠️ Unbounded map
 **Problem**: No `replace` directives - relies on published versions
 **Fix**: Add replace directives for local development:
 ```go
-replace github.com/luxfi/vm => ../vm
-replace github.com/luxfi/node => ../node
+replace lux.network/vm => ../vm
+replace lux.network/node => ../node
 ```
 
 ---
@@ -568,20 +568,20 @@ Based on the user's symptoms ("accept failed", "SetPreference failed", "empty bl
 
 ### Dependencies (All v1.x - Compliant with User Rules ✅)
 ```
-github.com/luxfi/accel v1.0.1
-github.com/luxfi/crypto v1.17.40
-github.com/luxfi/database v1.17.42
-github.com/luxfi/ids v1.2.9
-github.com/luxfi/log v1.4.1
-github.com/luxfi/math v1.2.3
-github.com/luxfi/metric v1.5.0
-github.com/luxfi/p2p v1.18.9
-github.com/luxfi/corona v0.2.0
-github.com/luxfi/runtime v1.0.0
-github.com/luxfi/validators v1.0.0
-github.com/luxfi/version v1.0.1
-github.com/luxfi/warp v1.18.5
-github.com/luxfi/vm v1.0.27
+lux.network/accel v1.0.1
+lux.network/crypto v1.17.40
+lux.network/database v1.17.42
+lux.network/ids v1.2.9
+lux.network/log v1.4.1
+lux.network/math v1.2.3
+lux.network/metric v1.5.0
+lux.network/p2p v1.18.9
+lux.network/corona v0.2.0
+lux.network/runtime v1.0.0
+lux.network/validators v1.0.0
+lux.network/version v1.0.1
+lux.network/warp v1.18.5
+lux.network/vm v1.0.27
 ```
 
 **NO VERSION VIOLATIONS** - all packages use v1.x as required
@@ -590,8 +590,8 @@ github.com/luxfi/vm v1.0.27
 ❌ **MISSING** - No replace directives for local development
 **Recommendation**: Add if working across multiple repos:
 ```
-replace github.com/luxfi/vm => ../vm
-replace github.com/luxfi/node => ../node
+replace lux.network/vm => ../vm
+replace lux.network/node => ../node
 ```
 
 ---

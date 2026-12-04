@@ -1,8 +1,8 @@
-// Package version re-exports github.com/luxfi/version.
+// Package version re-exports lux.network/version.
 package version
 
 import (
-	"github.com/luxfi/version"
+	"lux.network/version"
 )
 
 // Application re-exports version.Application.

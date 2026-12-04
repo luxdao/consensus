@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // The transport-authenticated entry point proves WHO sent a message. It does not

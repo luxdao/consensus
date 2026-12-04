@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/luxfi/consensus" // Single clean import!
+	"lux.network/consensus" // Single clean import!
 )
 
 func main() {

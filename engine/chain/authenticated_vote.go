@@ -3,7 +3,7 @@
 
 package chain
 
-import "github.com/luxfi/ids"
+import "lux.network/ids"
 
 // ReceiveAuthenticatedVote is retained as a source-compatible tombstone for node
 // versions that once promoted Chits into votes. It always refuses the input.

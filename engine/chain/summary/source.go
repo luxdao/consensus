@@ -12,8 +12,8 @@ package summary
 import (
 	"context"
 
-	"github.com/luxfi/consensus/engine/chain/block"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/engine/chain/block"
+	"lux.network/ids"
 )
 
 // Offer is one beacon's answer in the discovery round: the raw bytes of the newest

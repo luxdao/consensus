@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/crypto/banderwagon"
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/threshold"
+	"lux.network/consensus/config"
+	"lux.network/crypto/banderwagon"
+	"lux.network/crypto/bls"
+	"lux.network/crypto/threshold"
 )
 
 // validStateRoot returns a 32-byte slice that is a valid banderwagon point
@@ -861,7 +861,7 @@ func TestSigner_GetActiveValidatorCount(t *testing.T) {
 // =============================================================================
 //
 // NOTE: Post-quantum threshold crypto is tested in the Pulsar package at
-// github.com/luxfi/corona/threshold. The quasar package uses that real
+// lux.network/corona/threshold. The quasar package uses that real
 // implementation via the Signer type in quasar.go. Tests for threshold
 // signing are in quasar_test.go and epoch_test.go.
 
@@ -2370,7 +2370,7 @@ func TestSigner_ThresholdMode_SignAndVerify(t *testing.T) {
 	// Lagrange interpolation in the BLS scheme, which is not yet implemented.
 	// The current test setup uses the master key for all shares, making aggregated
 	// signatures invalid for true threshold verification.
-	// Production BLS threshold uses luxfi/threshold/protocols/frost for proper
+	// Production BLS threshold uses lux.network/threshold/protocols/frost for proper
 	// polynomial evaluation and Lagrange interpolation.
 	//
 	// For now, we verify the infrastructure is correctly wired up:

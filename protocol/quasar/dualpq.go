@@ -35,7 +35,7 @@
 // requires the Corona leg too, and Corona's dealerless key has no single
 // point of forgery. The two legs are decomplected — neither leg's genesis
 // trust assumption can weaken the other's. (Pulsar threshold-signing status:
-// luxfi/pulsar BLOCKERS.md PULSAR-V12-PARALLEL-PQ — a byte-FIPS-204-compatible
+// lux.network/pulsar BLOCKERS.md PULSAR-V12-PARALLEL-PQ — a byte-FIPS-204-compatible
 // no-reconstruct ML-DSA threshold signer is gated on a poly-vector share type
 // + the V13 ZK proofs and is not yet shipped.)
 //
@@ -53,7 +53,7 @@ package quasar
 import (
 	"errors"
 
-	coronaThreshold "github.com/luxfi/threshold/protocols/corona"
+	coronaThreshold "lux.network/threshold/protocols/corona"
 )
 
 var (

@@ -1,8 +1,8 @@
-module github.com/luxfi/consensus/examples/01-simple-bridge
+module lux.network/consensus/examples/01-simple-bridge
 
 go 1.26.8
 
-require github.com/luxfi/dex v1.4.2
+require lux.network/dex v1.14.57
 
 require (
 	github.com/cenkalti/backoff v2.2.1+incompatible // indirect
@@ -12,19 +12,19 @@ require (
 	github.com/gorilla/websocket v1.5.4-0.20250319132907-e064f32e3674 // indirect
 	github.com/grandcat/zeroconf v1.0.0 // indirect
 	github.com/holiman/uint256 v1.3.2 // indirect
-	github.com/luxfi/accel v1.2.4 // indirect
-	github.com/luxfi/cache v1.2.1 // indirect
-	github.com/luxfi/container v0.0.4 // indirect
-	github.com/luxfi/crypto v1.19.21 // indirect
-	github.com/luxfi/geth v1.16.98 // indirect
-	github.com/luxfi/ids v1.2.15 // indirect
-	github.com/luxfi/math v1.4.1 // indirect
-	github.com/luxfi/math/big v0.1.0 // indirect
-	github.com/luxfi/mdns v0.1.1 // indirect
-	github.com/luxfi/metric v1.5.8 // indirect
-	github.com/luxfi/mock v0.1.1 // indirect
-	github.com/luxfi/pq v1.0.3 // indirect
-	github.com/luxfi/zap v0.7.2 // indirect
+	lux.network/accel v1.3.4 // indirect
+	lux.network/cache v1.3.6 // indirect
+	lux.network/container v0.2.6 // indirect
+	lux.network/crypto v1.20.14 // indirect
+	lux.network/geth v1.20.4 // indirect
+	lux.network/ids v1.3.5 // indirect
+	lux.network/math v1.5.4 // indirect
+	lux.network/math/big v0.1.1 // indirect
+	lux.network/mdns v0.2.2 // indirect
+	lux.network/metric v1.11.4 // indirect
+	lux.network/mock v0.2.1 // indirect
+	lux.network/pq v1.1.3 // indirect
+	lux.network/zap v1.2.12 // indirect
 	github.com/miekg/dns v1.1.72 // indirect
 	github.com/mr-tron/base58 v1.3.0 // indirect
 	github.com/shopspring/decimal v1.4.0 // indirect

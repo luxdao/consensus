@@ -25,9 +25,9 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/config"
+	"lux.network/constants"
+	"lux.network/ids"
 )
 
 // TestQuasarCountFloor_IsTheSupermajorityInSeats recomputes the floor from its

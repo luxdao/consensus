@@ -24,7 +24,7 @@ package quasar
 import (
 	"encoding/binary"
 
-	"github.com/luxfi/consensus/config"
+	"lux.network/consensus/config"
 )
 
 // quorumMessageCustomization is the cSHAKE256 customization tag for the

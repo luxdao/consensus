@@ -8,7 +8,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // The replay branch sits ABOVE the `blk.Height() > fh+1` contiguity reject in

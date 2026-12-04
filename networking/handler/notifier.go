@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/consensus/engine"
-	log "github.com/luxfi/log"
+	"lux.network/consensus/engine"
+	log "lux.network/log"
 )
 
 // VMMessage is an alias for engine.Message

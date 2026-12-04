@@ -57,7 +57,7 @@ import (
 	mrand "math/rand"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // -----------------------------------------------------------------------------

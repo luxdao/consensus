@@ -44,8 +44,8 @@ import (
 
 	blst "github.com/supranational/blst/bindings/go"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/ids"
+	"lux.network/crypto/bls"
+	"lux.network/ids"
 )
 
 // dstSignature is the consensus vote domain, spelled here for the blst calls

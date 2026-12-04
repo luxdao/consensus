@@ -32,11 +32,11 @@ import (
 	"math"
 	"strconv"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/consensus/engine/chain"
-	"github.com/luxfi/consensus/protocol/wave/fpc"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/config"
+	"lux.network/consensus/engine/chain"
+	"lux.network/consensus/protocol/wave/fpc"
+	"lux.network/constants"
+	"lux.network/ids"
 )
 
 // Corpus is the whole standard: what a validator signs, what a certificate looks
@@ -228,7 +228,7 @@ type FPCThreshold struct {
 func Build() Corpus {
 	return Corpus{
 		Standard: "lux consensus finality",
-		Source:   "github.com/luxfi/consensus",
+		Source:   "lux.network/consensus",
 		Version:  chain.QuorumCertVersion,
 		Vote: Vote{
 			Tag:    "LUX/chain/vote/v2\x00",

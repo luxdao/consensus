@@ -24,7 +24,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/luxfi/crypto/mldsa"
+	"lux.network/crypto/mldsa"
 )
 
 // ----------------------------------------------------------------------------

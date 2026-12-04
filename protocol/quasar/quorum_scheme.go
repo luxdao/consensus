@@ -23,8 +23,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/crypto/mldsa"
-	magnetar "github.com/luxfi/magnetar/ref/go/pkg/magnetar"
+	"lux.network/crypto/mldsa"
+	magnetar "lux.network/magnetar/ref/go/pkg/magnetar"
 )
 
 // QuorumSchemeID names the signature scheme a single quorum-certificate
@@ -124,8 +124,8 @@ type quorumVerifyFn func(pubKey, message, ctx, sig []byte) bool
 // defaultQuorumVerifiers is the canonical scheme→verifier registry. Each
 // entry is a thin dispatch over a stock FIPS verifier:
 //
-//	ML-DSA  → github.com/luxfi/crypto/mldsa  PublicKey.VerifySignatureCtx (FIPS 204)
-//	SLH-DSA → github.com/luxfi/magnetar      slhdsa.Verify via VerifyCtx  (FIPS 205)
+//	ML-DSA  → lux.network/crypto/mldsa  PublicKey.VerifySignatureCtx (FIPS 204)
+//	SLH-DSA → lux.network/magnetar      slhdsa.Verify via VerifyCtx  (FIPS 205)
 //
 // The map is the single source of truth for which schemes a quorum cert
 // can carry. A QuorumVerifierConfig may restrict to a subset but never

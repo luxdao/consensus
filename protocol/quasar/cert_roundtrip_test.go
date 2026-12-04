@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/crypto/bls"
+	"lux.network/crypto/bls"
 )
 
 // TestQuasarCert_RoundTrip_E2E exercises the full path:

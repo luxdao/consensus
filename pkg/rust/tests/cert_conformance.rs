@@ -9,7 +9,7 @@
 //! wrong the same way twice.
 //!
 //! The vectors here were produced by the Go implementation the network runs —
-//! `luxfi/crypto/bls` signing `chain.CanonicalVoteMessage` — so they fail if
+//! `lux.network/crypto/bls` signing `chain.CanonicalVoteMessage` — so they fail if
 //! this crate disagrees with it about the domain separation tag, about which
 //! group holds the key and which holds the signature, or about compressed point
 //! encoding. It is the check that a Rust node and a Go node accept each other's
@@ -21,8 +21,8 @@
 //! cd ~/work/lux/consensus && mkdir -p zz_vec && cat > zz_vec/main.go <<'EOF'
 //! package main
 //! import ("encoding/hex"; "fmt"
-//!   "github.com/luxfi/consensus/engine/chain"
-//!   "github.com/luxfi/crypto/bls"; "github.com/luxfi/ids")
+//!   "lux.network/consensus/engine/chain"
+//!   "lux.network/crypto/bls"; "lux.network/ids")
 //! func fill(b byte) ids.ID { var i ids.ID; for k := range i { i[k] = b }; return i }
 //! func main() {
 //!   pos := chain.VotePosition{ChainID: fill(7), Height: 42, Round: 3,
@@ -106,7 +106,7 @@ fn go_set() -> (ValidatorSet, Vec<Vote>) {
         // byte-identical to this crate's `key_gen`. Regenerating the key from the
         // seed and getting the same public key confirms that cgo path and yields
         // the secret needed to form the proof of possession registration now
-        // requires. (The non-cgo build of `luxfi/crypto` routes through CIRCL
+        // requires. (The non-cgo build of `lux.network/crypto` routes through CIRCL
         // with an empty HKDF salt and would derive a different key; these vectors
         // pin the cgo path, which is what Lux ships.)
         let seed = [i as u8 + 1; 32];
@@ -242,8 +242,8 @@ fn a_go_signature_does_not_travel_to_another_position() {
 /// node would reject every real vote on the wire.
 ///
 /// So the tag is pinned as a literal too. This is `dstSignature` in
-/// `luxfi/crypto/bls/bls.go`, the value the live network signs consensus votes
-/// under. Note the suffix: `_NUL_`, not `_POP_`. `luxfi/crypto/bls` also
+/// `lux.network/crypto/bls/bls.go`, the value the live network signs consensus votes
+/// under. Note the suffix: `_NUL_`, not `_POP_`. `lux.network/crypto/bls` also
 /// declares `CiphersuiteSignature = "BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_POP_"`,
 /// which is neither the signature tag nor the proof-of-possession tag
 /// (`BLS_POP_..._POP_`). Nothing signs under it today — the `Ciphersuite` type
@@ -254,6 +254,6 @@ fn the_domain_tag_is_the_one_the_network_signs_under() {
     assert_eq!(
         lux_consensus::cert::DST,
         b"BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_NUL_",
-        "the vote ciphersuite must be luxfi/crypto/bls dstSignature, byte for byte"
+        "the vote ciphersuite must be lux.network/crypto/bls dstSignature, byte for byte"
     );
 }

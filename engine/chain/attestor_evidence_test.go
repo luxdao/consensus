@@ -11,10 +11,10 @@
 package chain
 
 import (
-	"github.com/luxfi/consensus/config"
+	"lux.network/consensus/config"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // TestAttestor_EvidenceOutlivesTheCert. Attesting two executions at one height is

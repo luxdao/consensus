@@ -31,8 +31,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/config"
+	"lux.network/ids"
 )
 
 // TestZeroAlphaDecidesNothingOnNoVotes is the direct regression, asserted on

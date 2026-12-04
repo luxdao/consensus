@@ -13,7 +13,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // TestCatchupDoor_RefusesFarPastEpoch is the gossip-door proof, run against the

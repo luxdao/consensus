@@ -6,8 +6,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/consensus/engine/chain/block"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/engine/chain/block"
+	"lux.network/ids"
 )
 
 // VM is a test VM for chain testing

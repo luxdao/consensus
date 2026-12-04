@@ -5,7 +5,7 @@ description: Go is the network; how the Rust and C++ implementations are held to
 
 # Conformance
 
-Go is the network. `luxfi/node` runs mainnet, testnet and devnet, and the Rust and
+Go is the network. `lux.network/node` runs mainnet, testnet and devnet, and the Rust and
 C++ implementations are correct exactly insofar as they reproduce what it produces,
 byte for byte. Equality is exact. Close is a fork.
 
@@ -35,24 +35,24 @@ which is how the two drifted in the first place.
 
 They are not versions of each other and neither subsumes the other.
 
-**`luxfi/consensus` → `conformance/corpus.json`** — the finality standard.
+**`lux.network/consensus` → `conformance/corpus.json`** — the finality standard.
 The signed message, the certificate wire form, both stake floors across the full
 u64 range, the ladder's authorizations, the committee parameters, the FPC seeds and
 thresholds. Generated from the live Go definitions inside the same repository, so a
 rule edit moves the corpus in the same commit.
 
-**`luxfi/conformance` → `vectors/`** — the node planes.
+**`lux.network/conformance` → `vectors/`** — the node planes.
 Chain id and genesis header, transaction signing hashes and sender recovery,
 `fpc_theta`, `luminance`, the ZAP handshake and arena codecs, the P-Chain validator
 set. Captured from a *running* node over `/v1/` plus an oracle program linked
-against `luxfi/consensus`, `luxfi/geth` and `luxfi/zap` — one command, so the two
+against `lux.network/consensus`, `lux.network/geth` and `lux.network/zap` — one command, so the two
 halves can never come from different builds.
 
 The oracle is pinned. `vectors/node_version.json` records the exact Go build a
 capture came from, so a vector that changes without a version bump is a regression
 in the oracle rather than a new truth.
 
-`corpus.json`'s eventual home is `luxfi/conformance`; that move is a cross-repo
+`corpus.json`'s eventual home is `lux.network/conformance`; that move is a cross-repo
 change and has not been made.
 
 ## Measured state
@@ -62,10 +62,10 @@ Against the oracle `luxd/1.36.133` (`f81aad95b45e`), network id 36963, answering
 
 | Implementation | Harness | Result |
 |---|---|---|
-| Go — `luxfi/consensus` | `go test ./conformance/...` | pass |
-| Go — `luxfi/consensus` | `go test ./engine/chain/` (cert, canonical, quorum) | pass |
+| Go — `lux.network/consensus` | `go test ./conformance/...` | pass |
+| Go — `lux.network/consensus` | `go test ./engine/chain/` (cert, canonical, quorum) | pass |
 | Rust — `lux-consensus` (`pkg/rust`) | `cargo test --test conformance` | 10 / 10 |
-| C++ — `luxfi/consensus2` | `ctest` | 11 / 11 |
+| C++ — `lux.network/consensus2` | `ctest` | 11 / 11 |
 | Rust — `lux-rs/conformance` | `cargo test` | 11 / 12 — one open divergence |
 
 The Rust finality crate checks the whole standard against `corpus.json`: signed
@@ -113,7 +113,7 @@ cmake -S . -B build -G Ninja \
   -DCMAKE_BUILD_TYPE=Release
 cmake --build build && ctest --test-dir build --output-on-failure
 
-# Rust — the node planes against luxfi/conformance
+# Rust — the node planes against lux.network/conformance
 cd ~/work/lux-rs/conformance && cargo test
 ```
 
@@ -125,14 +125,14 @@ cd ~/work/lux/consensus2 && (cd scripts/oracle && GOWORK=off go run . -out ../..
 cd ~/work/lux/conformance && scripts/capture.sh http://127.0.0.1:9660
 ```
 
-The `luxfi/conformance` oracle checks its own work before writing: the genesis
+The `lux.network/conformance` oracle checks its own work before writing: the genesis
 header vector is published only if keccak256 of the recorded bytes equals what
 `Header.Hash()` returns *and* equals the hash the node reported. Three ways of
 getting the same number, or no vector.
 
 ## The three implementations
 
-### Go — `luxfi/consensus`
+### Go — `lux.network/consensus`
 
 The network. `engine/chain` is the engine `luxd` builds: `chains/manager.go` calls
 `consensuschain.NewRuntime` and injects a BLS `VoteVerifier` built over the
@@ -153,7 +153,7 @@ vectors of its own because a second copy is a second truth. `lux-rs/node` and
 `lux-rs/evm` do not exist yet; the Rust node that does exist is `hanzod`, and
 nothing in the corpus has been claimed about it.
 
-### C++ — `luxfi/consensus2`
+### C++ — `lux.network/consensus2`
 
 The finality gate in C++23: the quorum-certificate engine, the wave, the sampler
 and a vote mesh. It conforms on the message, the BLS domain and the thresholds —
@@ -189,5 +189,5 @@ tested without a network and the transport without a consensus.
 
 The Go validator mesh speaks a different ZAP protocol — the post-quantum handshake
 with ML-DSA identity and an AEAD session over the established connection. Both are
-ZAP and neither is a version of the other; `luxfi/conformance` records the frames
+ZAP and neither is a version of the other; `lux.network/conformance` records the frames
 of each so the shared name stops being an argument.

@@ -8,12 +8,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/mldsa"
-	magnetar "github.com/luxfi/magnetar/ref/go/pkg/magnetar"
-	coronaThreshold "github.com/luxfi/threshold/protocols/corona"
-	"github.com/luxfi/threshold/protocols/pulsar"
+	"lux.network/consensus/config"
+	"lux.network/crypto/bls"
+	"lux.network/crypto/mldsa"
+	magnetar "lux.network/magnetar/ref/go/pkg/magnetar"
+	coronaThreshold "lux.network/threshold/protocols/corona"
+	"lux.network/threshold/protocols/pulsar"
 )
 
 // This file proves the QuasarCert AND-of-legs is VERIFY-ENFORCED via the

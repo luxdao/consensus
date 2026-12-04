@@ -106,7 +106,7 @@ For any proposer vertex, `Classify` returns exactly one of `{Commit, Skip, Undec
 
 ## Formal Verification
 
-All Flare properties are machine-checked in Lean 4. See [`lean/Protocol/Flare.lean`](https://github.com/luxfi/formal/blob/main/lean/Protocol/Flare.lean).
+All Flare properties are machine-checked in Lean 4. See [`lean/Protocol/Flare.lean`](https://github.com/luxdao/formal/blob/main/lean/Protocol/Flare.lean).
 
 | Theorem | Statement |
 |---------|-----------|
@@ -144,9 +144,9 @@ func (d *Driver[V]) Tick(ctx context.Context) error {
 
 ## References
 
-- Paper: [Lux Consensus](https://github.com/luxfi/papers) -- Section on DAG commit rules
+- Paper: [Lux Consensus](https://github.com/luxdao/papers) -- Section on DAG commit rules
 - Implementation: `protocol/flare/flare.go`, `core/dag/flare.go`
-- Formal proof: [`lean/Protocol/Flare.lean`](https://github.com/luxfi/formal/blob/main/lean/Protocol/Flare.lean)
+- Formal proof: [`lean/Protocol/Flare.lean`](https://github.com/luxdao/formal/blob/main/lean/Protocol/Flare.lean)
 
 ## Testing
 

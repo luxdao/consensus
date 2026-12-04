@@ -131,7 +131,7 @@ The metastable path is operationally simpler (nothing separate from consensus) b
 For k=32 sampling with β=15 rounds, expected unique signers ≈ 50-80.
 
 - 50 ML-DSA verifies parallel on 10 cores: ~1ms
-- Achievable on M-series GPU via `luxfi/accel` batch verify
+- Achievable on M-series GPU via `lux.network/accel` batch verify
 
 **1ms finality verify at N=100,000 validators is attainable** with k=32 photon sampling + β=15 metastable + GPU batch verify.
 

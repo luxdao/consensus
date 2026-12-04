@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/protocol/wave/fpc"
+	"lux.network/consensus/protocol/wave/fpc"
 	"github.com/stretchr/testify/require"
 )
 

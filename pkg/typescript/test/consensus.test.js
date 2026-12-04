@@ -1,5 +1,5 @@
 // Copyright (C) 2019-2025, Lux Industries Inc. All rights reserved.
-// Test suite for @luxfi/consensus TypeScript SDK
+// Test suite for @luxdao/consensus TypeScript SDK
 // Complete Quasar consensus: Wave, FPC, Photon, Focus
 
 const { describe, it, before, after } = require('node:test');

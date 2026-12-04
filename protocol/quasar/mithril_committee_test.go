@@ -6,7 +6,7 @@ package quasar
 import "testing"
 
 // TestValidateMithrilSigningCommittee pins the consensus-side Pulsar dealerless-
-// RSS committee bound 2 ≤ T ≤ N ≤ 6, delegated to luxfi/dkg/rss.
+// RSS committee bound 2 ≤ T ≤ N ≤ 6, delegated to lux.network/dkg/rss.
 func TestValidateMithrilSigningCommittee(t *testing.T) {
 	valid := [][2]int{
 		{2, 2}, {2, 3}, {3, 3}, {2, 4}, {3, 4}, {4, 4},

@@ -23,7 +23,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // busCatchup is the harness's node-layer catch-up transport (NetworkConfig.Catchup). It

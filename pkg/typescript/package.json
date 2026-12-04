@@ -1,12 +1,12 @@
 {
-  "name": "@luxfi/consensus",
+  "name": "@luxdao/consensus",
   "version": "1.22.1",
   "description": "Lux Consensus SDK for TypeScript/Node.js - Native performance with type safety",
   "main": "index.js",
   "types": "index.d.ts",
   "repository": {
     "type": "git",
-    "url": "https://github.com/luxfi/consensus"
+    "url": "https://github.com/luxdao/consensus"
   },
   "license": "MIT",
   "keywords": [
@@ -52,10 +52,10 @@
     "@napi-rs/cli": "^2.18.0"
   },
   "optionalDependencies": {
-    "@luxfi/consensus-darwin-arm64": "1.22.0",
-    "@luxfi/consensus-darwin-x64": "1.22.0",
-    "@luxfi/consensus-linux-arm64-gnu": "1.22.0",
-    "@luxfi/consensus-linux-x64-gnu": "1.22.0",
-    "@luxfi/consensus-win32-x64-msvc": "1.22.0"
+    "@luxdao/consensus-darwin-arm64": "1.22.0",
+    "@luxdao/consensus-darwin-x64": "1.22.0",
+    "@luxdao/consensus-linux-arm64-gnu": "1.22.0",
+    "@luxdao/consensus-linux-x64-gnu": "1.22.0",
+    "@luxdao/consensus-win32-x64-msvc": "1.22.0"
   }
 }

@@ -1,4 +1,4 @@
-# @luxfi/consensus
+# @luxdao/consensus
 
 TypeScript/Node.js bindings for the Lux Consensus SDK.
 
@@ -16,11 +16,11 @@ Native performance through NAPI-RS with full TypeScript type safety.
 ## Installation
 
 ```bash
-npm install @luxfi/consensus
+npm install @luxdao/consensus
 # or
-pnpm add @luxfi/consensus
+pnpm add @luxdao/consensus
 # or
-yarn add @luxfi/consensus
+yarn add @luxdao/consensus
 ```
 
 ## Quick Start
@@ -31,7 +31,7 @@ import {
   testnetConfig,
   VoteType,
   generateBlockId,
-} from '@luxfi/consensus';
+} from '@luxdao/consensus';
 
 // Create engine with testnet configuration
 const engine = new ConsensusEngine(testnetConfig());
@@ -71,7 +71,7 @@ engine.stop();
 ### Default Configuration
 
 ```typescript
-import { defaultConfig } from '@luxfi/consensus';
+import { defaultConfig } from '@luxdao/consensus';
 
 const config = defaultConfig();
 // {
@@ -92,7 +92,7 @@ const config = defaultConfig();
 Lower thresholds for development and testing:
 
 ```typescript
-import { testnetConfig } from '@luxfi/consensus';
+import { testnetConfig } from '@luxdao/consensus';
 
 const config = testnetConfig();
 // alpha: 5, k: 5, quantumResistant: false, gpuAcceleration: false
@@ -103,7 +103,7 @@ const config = testnetConfig();
 Production settings with full security:
 
 ```typescript
-import { mainnetConfig } from '@luxfi/consensus';
+import { mainnetConfig } from '@luxdao/consensus';
 
 const config = mainnetConfig();
 // alpha: 20, k: 21, quantumResistant: true, gpuAcceleration: true

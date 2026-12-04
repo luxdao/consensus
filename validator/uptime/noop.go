@@ -1,8 +1,8 @@
-// Package uptime re-exports github.com/luxfi/validators/uptime.
+// Package uptime re-exports lux.network/validators/uptime.
 package uptime
 
 import (
-	"github.com/luxfi/validators/uptime"
+	"lux.network/validators/uptime"
 )
 
 // Calculator is an alias for uptime.Calculator

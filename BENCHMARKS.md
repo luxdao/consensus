@@ -9,7 +9,7 @@ at the end of each section.
 ## 1. BLS12-381 (crypto/bls)
 
 ```
-pkg: github.com/luxfi/crypto/bls
+pkg: lux.network/crypto/bls
 BenchmarkNewSecretKey-10           1000000       1056 ns/op
 BenchmarkSign-10                      3592     350089 ns/op
 BenchmarkVerify-10                    1563     819843 ns/op
@@ -25,7 +25,7 @@ cd ~/work/lux/crypto/bls && go test -bench=. -benchtime=1s -run=^$
 ## 2. ML-DSA-65 (crypto/mldsa)
 
 ```
-pkg: github.com/luxfi/crypto/mldsa
+pkg: lux.network/crypto/mldsa
 BenchmarkMLDSA_Sign-10             5208    494486 ns/op
 BenchmarkMLDSA_Verify-10          14754    180723 ns/op
 BenchmarkMLDSA_KeyGeneration-10   10000    202173 ns/op
@@ -39,23 +39,23 @@ cd ~/work/lux/crypto && go test -bench=. -benchtime=2s -run=^$ ./mldsa/...
 ## 3. UTXO Fx Plugins (with LRU verify cache)
 
 ```
-pkg: github.com/luxfi/utxo/mldsafx
+pkg: lux.network/utxo/mldsafx
 BenchmarkMLDSA65Verify-10          9712    253761 ns/op
 BenchmarkMLDSA65VerifyCached-10  880334      2963 ns/op
 
-pkg: github.com/luxfi/utxo/slhdsafx
+pkg: lux.network/utxo/slhdsafx
 BenchmarkSLH192fVerify-10          2762   1916073 ns/op
 BenchmarkSLH192fVerifyCached-10   32167    131072 ns/op
 
-pkg: github.com/luxfi/utxo/ed25519fx
+pkg: lux.network/utxo/ed25519fx
 BenchmarkEd25519Verify-10         10000    205551 ns/op
 BenchmarkEd25519VerifyCached-10 2289220      1144 ns/op
 
-pkg: github.com/luxfi/utxo/secp256r1fx
+pkg: lux.network/utxo/secp256r1fx
 BenchmarkP256Verify-10            21979    121321 ns/op
 BenchmarkP256VerifyCached-10    2347353      1032 ns/op
 
-pkg: github.com/luxfi/utxo/secp256k1fx
+pkg: lux.network/utxo/secp256k1fx
 BenchmarkSecp256k1Verify-10     4237567       658.1 ns/op
 ```
 
@@ -68,7 +68,7 @@ cd ~/work/lux/utxo && go test -bench=. -benchtime=2s -run=^$ \
 ## 4. ML-DSA EVM Precompile
 
 ```
-pkg: github.com/luxfi/precompile/mldsa
+pkg: lux.network/precompile/mldsa
 BenchmarkMLDSAVerify_SmallMessage-10           10000   247749 ns/op
 BenchmarkMLDSAVerify_LargeMessage-10            8485   274320 ns/op
 BenchmarkMLDSAVerify_AllModes/ML-DSA-44-10     15764   140178 ns/op
@@ -84,7 +84,7 @@ cd ~/work/lux/precompile && go test -bench=. -benchtime=2s -run=^$ ./mldsa/...
 ## 5. Quasar Protocol (consensus/protocol/quasar)
 
 ```
-pkg: github.com/luxfi/consensus/protocol/quasar
+pkg: lux.network/consensus/protocol/quasar
 BenchmarkQuasarSigVariableMessageSize/verify_msg_512_bytes-10    1172  1017823 ns/op
 BenchmarkQuasarSigVariableMessageSize/sign_msg_1024_bytes-10     1460   808500 ns/op
 BenchmarkQuasarSigVariableMessageSize/verify_msg_1024_bytes-10    949  1089206 ns/op
@@ -115,17 +115,17 @@ cd ~/work/lux/consensus && GOWORK=off go test \
 ## 6. GPU Primitives (Metal, CPU fallback for small N)
 
 ```
-pkg: github.com/luxfi/gpu (Metal backend)
+pkg: lux.network/gpu (Metal backend)
 BenchmarkMatMul-10     3151   399456 ns/op   20027.26 MB/s
 BenchmarkAdd-10        4346   335961 ns/op     238.12 MB/s
   Backend: metal, Device: Apple M1 Max (metal)
 
-pkg: github.com/luxfi/accel/ops/zk (CPU fallback, N=8)
+pkg: lux.network/accel/ops/zk (CPU fallback, N=8)
 BenchmarkNTT_N8-10        5022608      460.9 ns/op
 BenchmarkPolyMul_N8-10    1606084     1546   ns/op
 BenchmarkFieldMul-10      1000000     2248   ns/op
 
-pkg: github.com/luxfi/accel (no-CGO default path)
+pkg: lux.network/accel (no-CGO default path)
 BenchmarkNoCGOPath/DefaultSession_Stub-10  516712508    2.446 ns/op
 BenchmarkNoCGOPath/Available_Check-10       44443218   27.03  ns/op
 BenchmarkNoCGOPath/Backends_List-10         40341445   29.89  ns/op
@@ -144,7 +144,7 @@ cd ~/work/lux/accel && go test -bench=. -benchtime=1s -run=^$ .
 ## 7. EVM (evmgpu core, CPU only)
 
 ```
-pkg: github.com/luxfi/evmgpu/core
+pkg: lux.network/evmgpu/core
 BenchmarkInsertChain_empty_memdb-10      8019    171136 ns/op  163423 B/op  602 allocs/op
 BenchmarkInsertChain_valueTx_memdb-10    5487    245878 ns/op   75289 B/op  881 allocs/op
 ```

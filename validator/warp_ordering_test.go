@@ -25,9 +25,9 @@ import (
 	"math"
 	"testing"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
+	"lux.network/crypto/bls"
+	"lux.network/ids"
+	"lux.network/math/set"
 )
 
 // canonical builds a set of n proven validators in this package's canonical

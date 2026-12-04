@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // Message represents a network message

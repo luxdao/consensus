@@ -20,9 +20,9 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/consensus/config"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 // certDeclaring assembles a certificate over votes and stamps the threshold a set

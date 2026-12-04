@@ -15,8 +15,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 // fivePos builds a canonical position for a block at height/round.

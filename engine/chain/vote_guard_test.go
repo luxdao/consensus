@@ -19,7 +19,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // TestVoteGuard_LegacyMultiEpochFold proves the durable guard's UPGRADE path (N3): a

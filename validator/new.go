@@ -1,8 +1,8 @@
-// Package validators re-exports github.com/luxfi/validators.
+// Package validators re-exports lux.network/validators.
 package validators
 
 import (
-	"github.com/luxfi/validators"
+	"lux.network/validators"
 )
 
 // NewManager creates a new validator manager

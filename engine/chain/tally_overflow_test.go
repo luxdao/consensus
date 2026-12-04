@@ -22,9 +22,9 @@ import (
 	"math"
 	"testing"
 
-	"github.com/luxfi/consensus/config"
-	validators "github.com/luxfi/consensus/validator"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/config"
+	validators "lux.network/consensus/validator"
+	"lux.network/ids"
 )
 
 // wrappingStake reports per-voter weights that sum past 2^64 against a total

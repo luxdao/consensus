@@ -52,7 +52,7 @@ use crate::zap;
 /// The ZAP message type a consensus vote travels under.
 ///
 /// It sits in the block Go reserves for Quasar — the finality tier a vote
-/// carries — and is the next free id there. `luxfi/api/zap` (`wire.go`) spells
+/// carries — and is the next free id there. `lux.network/api/zap` (`wire.go`) spells
 /// 60 `MsgSetQuasarFinalized` and 61 `MsgQuasarHeight` of the 60..63 range and
 /// stops, so 62 is unclaimed in the registry the plugin boundary reads.
 ///
@@ -78,7 +78,7 @@ use crate::zap;
 /// each refuses the other's type id and, past that, the other's field widths.
 /// Nothing here should be read as saying they interoperate today.
 ///
-/// 62 IS NOT UNCLAIMED EVERYWHERE. `github.com/luxfi/mpc`
+/// 62 IS NOT UNCLAIMED EVERYWHERE. `lux.network/mpc`
 /// (`pkg/transport/wire.go`) extends the same frame with its own 60..69 —
 /// `MsgMPCReady` is also 62 — so the id is free in the registry and taken on the
 /// MPC ring. Nothing here is wrong on the validator mesh, which carries votes

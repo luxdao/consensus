@@ -25,7 +25,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // TestRED_ProcessPendingFinalizesSubTwoThirdsStake is the CRITICAL repro.

@@ -1,6 +1,6 @@
 """MCP mesh consensus for AI agents.
 
-Reference: https://github.com/luxfi/consensus
+Reference: https://github.com/luxdao/consensus
 """
 
 from .consensus import State, Result, Consensus, run

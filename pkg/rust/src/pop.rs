@@ -2,7 +2,7 @@
 // See the file LICENSE for licensing terms.
 
 //! Node-bound proof of possession — the Rust side of the standard the Go oracle
-//! froze in `luxfi/conformance/vectors/pop.json`.
+//! froze in `lux.network/conformance/vectors/pop.json`.
 //!
 //! A registrant proves it holds the key it registers AND that the key names the
 //! node it registers it for. The pubkey-only IETF proof binds nothing but the

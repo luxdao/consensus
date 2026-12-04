@@ -301,8 +301,8 @@ cd ../client && go run main.go
 ### "Import cycle"
 ```bash
 # Check go.mod has correct replace directives
-replace github.com/luxfi/consensus => ../..
-replace github.com/luxfi/dex => ../../../dex
+replace lux.network/consensus => ../..
+replace lux.network/dex => ../../../dex
 ```
 
 ## Contributing

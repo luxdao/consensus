@@ -18,7 +18,7 @@ package chain
 import (
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // twoWrapperDAG is a node holding TWO local wrappers of one height-6 execution,

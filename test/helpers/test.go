@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/luxfi/consensus/core/choices"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/core/choices"
+	"lux.network/ids"
 )
 
 // Block status constants (must match choices.Status enum)

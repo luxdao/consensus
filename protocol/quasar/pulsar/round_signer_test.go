@@ -2,13 +2,13 @@
 // See the file LICENSE for licensing terms.
 
 // round_signer_test.go -- focused tests that the Pulsar cert profile builds,
-// implements the luxfi/pulsar RoundSigner contract, and that a round-trip stub
+// implements the lux.network/pulsar RoundSigner contract, and that a round-trip stub
 // (Round1 -> Round2 -> Finalize) drives the consensus-owned orchestration
 // correctly using the exported pulsar primitives.
 //
 // These tests deliberately exercise ONLY the consensus-side orchestration this
 // package owns. The secret-bearing FIPS 204 signature assembly lives inside
-// luxfi/pulsar and is fail-closed until its BCC/CEF ZK proofs are reviewed; we
+// lux.network/pulsar and is fail-closed until its BCC/CEF ZK proofs are reviewed; we
 // assert the fail-closed fallback and (via a stub core) the success wiring,
 // without claiming a real threshold signature.
 
@@ -18,14 +18,14 @@ import (
 	"bytes"
 	"testing"
 
-	pulsarlib "github.com/luxfi/pulsar/pkg/pulsar"
+	pulsarlib "lux.network/pulsar/pkg/pulsar"
 )
 
 func init() {
 	// The hot path's Round2 calls pulsar.VerifyZPartial, which delegates the
 	// zero-knowledge check to the registered PartialZVerifier (fail-closed by
 	// default). For the orchestration round-trip we register an accept-bindings
-	// verifier exactly as luxfi/pulsar's own partial_test.go does; the public
+	// verifier exactly as lux.network/pulsar's own partial_test.go does; the public
 	// bindings (party/session/nonce/z) are still enforced unconditionally.
 	pulsarlib.RegisterPartialZVerifier(acceptBindingsOnly{})
 }
@@ -38,7 +38,7 @@ func (acceptBindingsOnly) VerifyPartial(*pulsarlib.Partial, []byte, []byte, []by
 
 // stubCore is a TEST-ONLY signature core: it returns a deterministic,
 // non-empty Signature so we can exercise the Finalize success path. It is NOT a
-// real threshold ML-DSA signer (that must live in luxfi/pulsar). It proves the
+// real threshold ML-DSA signer (that must live in lux.network/pulsar). It proves the
 // wiring: Finalize hands the core the PUBLIC aggregate + nonce cert + session,
 // and threads the returned Signature into the ConsensusCert.
 type stubCore struct{ sawZSumLen int }
@@ -95,7 +95,7 @@ func makePool() (*MemNonceCertPool, [32]byte) {
 }
 
 // TestPulsarRoundSignerImplementsContract is a compile-time + runtime check
-// that the profile satisfies luxfi/pulsar's RoundSigner and reports the right
+// that the profile satisfies lux.network/pulsar's RoundSigner and reports the right
 // profile value.
 func TestPulsarRoundSignerImplementsContract(t *testing.T) {
 	var rs pulsarlib.RoundSigner = &PulsarRoundSigner{}

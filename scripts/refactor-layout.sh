@@ -11,7 +11,7 @@ git rev-parse --is-inside-work-tree >/dev/null || { echo "❌ Not a git repo"; e
 BRANCH="refactor/go-idiomatic-layout-$(date +%Y%m%d)"
 git checkout -b "$BRANCH" || { echo "⚠️  Branch exists, using it"; git checkout "$BRANCH"; }
 
-MOD="github.com/luxfi/consensus"
+MOD="lux.network/consensus"
 
 echo "✅ Created branch: $BRANCH"
 echo ""

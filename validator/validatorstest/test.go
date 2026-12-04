@@ -1,8 +1,8 @@
-// Package validatorstest re-exports github.com/luxfi/validators/validatorstest.
+// Package validatorstest re-exports lux.network/validators/validatorstest.
 package validatorstest
 
 import (
-	"github.com/luxfi/validators/validatorstest"
+	"lux.network/validators/validatorstest"
 )
 
 // State is an alias for validatorstest.State

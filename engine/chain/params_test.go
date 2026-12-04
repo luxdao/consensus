@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // nValidatorSampler returns n distinct validators including self.

@@ -7,7 +7,7 @@ package interfaces
 import (
 	"context"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // State represents the operational state of a VM or consensus engine.

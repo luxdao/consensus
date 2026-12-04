@@ -8,10 +8,10 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/consensus/validator/pop"
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/validators"
+	"lux.network/consensus/validator/pop"
+	"lux.network/crypto/bls"
+	"lux.network/ids"
+	"lux.network/validators"
 )
 
 func secret(t *testing.T, seed byte) *bls.SecretKey {

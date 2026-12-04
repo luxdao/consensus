@@ -6,9 +6,9 @@ package vertex
 import (
 	"context"
 
-	"github.com/luxfi/consensus/engine/dag"
-	"github.com/luxfi/consensus/engine/interfaces"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/engine/dag"
+	"lux.network/consensus/engine/interfaces"
+	"lux.network/ids"
 )
 
 // DAGVM defines the interface for a DAG-based VM

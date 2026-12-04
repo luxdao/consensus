@@ -110,12 +110,12 @@ func TestSigSchemeID_IsClassicalCompatUnsafe(t *testing.T) {
 }
 
 // TestValidatorScheme_AlignedWithIdsEnum — sanity check that the
-// consensus SigSchemeID assignments and the documented luxfi/ids
+// consensus SigSchemeID assignments and the documented lux.network/ids
 // NodeIDScheme assignments agree on the wire byte. This test pins
 // the alignment in source-of-truth form so a future change to either
 // enum trips the gate. Numbers must match by-byte.
 //
-// (consensus/config cannot import luxfi/ids — ids depends on
+// (consensus/config cannot import lux.network/ids — ids depends on
 // consensus/config conceptually but not in Go imports. The pin lives
 // here in literal form.)
 func TestValidatorScheme_AlignedWithIdsEnum(t *testing.T) {

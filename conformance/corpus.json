@@ -1,6 +1,6 @@
 {
   "standard": "lux consensus finality",
-  "source": "github.com/luxfi/consensus",
+  "source": "lux.network/consensus",
   "version": 3,
   "vote": {
     "tag": "LUX/chain/vote/v2\u0000",

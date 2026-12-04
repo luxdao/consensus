@@ -10,7 +10,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // Types are defined in types.go

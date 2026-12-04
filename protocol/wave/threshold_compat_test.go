@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/core/types"
+	"lux.network/consensus/core/types"
 	"github.com/stretchr/testify/require"
 )
 

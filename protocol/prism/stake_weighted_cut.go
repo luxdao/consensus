@@ -8,7 +8,7 @@ import (
 	"encoding/binary"
 	"errors"
 
-	"github.com/luxfi/consensus/core/types"
+	"lux.network/consensus/core/types"
 )
 
 var (

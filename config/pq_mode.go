@@ -57,7 +57,7 @@ const (
 	// federations; **not** an open public chain stance because it has no
 	// DKG that survives epoch rotation, and BLAKE3 is outside the NIST
 	// FIPS 202 approved hash family so this mode is **not** FIPS-approvable.
-	// Provided by `github.com/luxfi/nasua` (academic port).
+	// Provided by `lux.network/nasua` (academic port).
 	PQModeNasua
 
 	// PQModePulsar — BLS + the Pulsar production fork of Corona. Same
@@ -72,7 +72,7 @@ const (
 	// resharing; cross-committee reshare in Pulsar v0.1 changes the
 	// master pubkey because the committee root is bound into the cSHAKE
 	// seed mix — cross-committee rotation is on the Pulsar v0.2 roadmap.
-	// Provided by `github.com/luxfi/pulsar`.
+	// Provided by `lux.network/pulsar`.
 	PQModePulsar
 
 	// PQModeQuasar — BLS + Pulsar + ML-DSA-65 rolled into a Groth16 proof
@@ -184,8 +184,8 @@ const (
 
 	// HashSuiteBLAKE3Legacy — Corona academic profile and Pulsar's
 	// pre-pin legacy suite. BLAKE3 keyed XOF for every challenge / share
-	// / transcript binding (see github.com/luxfi/nasua
-	// primitives/hash.go and github.com/luxfi/corona/hash/blake3.go).
+	// / transcript binding (see lux.network/nasua
+	// primitives/hash.go and lux.network/corona/hash/blake3.go).
 	// BLAKE3 is outside FIPS 202 and therefore non-normative for any
 	// NIST submission; the byte exists so legacy / academic / federation-
 	// MPC deployments can still emit a verifiable cert.

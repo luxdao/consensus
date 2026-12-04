@@ -5,12 +5,12 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/runtime"
-	"github.com/luxfi/version"
-	"github.com/luxfi/warp"
+	"lux.network/database"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/runtime"
+	"lux.network/version"
+	"lux.network/warp"
 )
 
 // Init defines the initialization parameters for a VM.

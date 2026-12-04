@@ -1,6 +1,6 @@
 package types
 
-import "github.com/luxfi/ids"
+import "lux.network/ids"
 
 // NodeID represents a node identifier
 type NodeID = ids.NodeID

@@ -11,7 +11,7 @@ import (
 	"math/big"
 	"time"
 
-	"github.com/luxfi/consensus/ai"
+	"lux.network/consensus/ai"
 )
 
 func main() {

@@ -27,8 +27,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/consensus/engine/chain"
+	"lux.network/consensus/config"
+	"lux.network/consensus/engine/chain"
 )
 
 var update = flag.Bool("update", false, "rewrite corpus.json from the live definitions")
@@ -57,7 +57,7 @@ func TestCorpusMatchesGolden(t *testing.T) {
 		t.Errorf("the corpus moved: a finality rule changed.\n"+
 			"Every other implementation of Lux consensus is now wrong against this build.\n"+
 			"If the change is intended, run `go test ./conformance -update`, review the diff as a\n"+
-			"protocol change, and re-capture luxfi/conformance from it.\ngot %d bytes, want %d",
+			"protocol change, and re-capture lux.network/conformance from it.\ngot %d bytes, want %d",
 			len(got), len(want))
 	}
 }

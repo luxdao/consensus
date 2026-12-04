@@ -2,7 +2,7 @@
 package context
 
 import (
-	"github.com/luxfi/runtime"
+	"lux.network/runtime"
 )
 
 // Context re-exports runtime.Runtime.

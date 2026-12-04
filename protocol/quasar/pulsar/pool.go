@@ -16,7 +16,7 @@ package pulsar
 import (
 	"sync"
 
-	pulsarlib "github.com/luxfi/pulsar/pkg/pulsar"
+	pulsarlib "lux.network/pulsar/pkg/pulsar"
 )
 
 // NonceCertPool is the consumer interface the hot path sees. A production

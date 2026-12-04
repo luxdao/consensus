@@ -10,7 +10,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // TestStatusOrProcessingAccepted verifies that blocks with Accepted status (status=2)

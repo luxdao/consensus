@@ -18,8 +18,8 @@ import (
 	"sync"
 	"time"
 
-	coronaThreshold "github.com/luxfi/threshold/protocols/corona"
-	"github.com/luxfi/threshold/protocols/corona/keyera"
+	coronaThreshold "lux.network/threshold/protocols/corona"
+	"lux.network/threshold/protocols/corona/keyera"
 	"golang.org/x/crypto/sha3"
 )
 

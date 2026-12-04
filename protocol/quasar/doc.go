@@ -3,12 +3,12 @@
 // wire format, profile registry (Pulsar / Aurora / Polaris), and
 // cross-primitive composition proofs — lives at:
 //
-//	https://github.com/luxfi/quasar  (SPEC.md / PROFILES.md / PRIMITIVES.md)
+//	https://github.com/luxdao/quasar  (SPEC.md / PROFILES.md / PRIMITIVES.md)
 //
 // This package is the Go implementation that wires Quasar into the
 // linear-chain / DAG drivers (prism / photon / wave / focus /
 // horizon / flare). Cert format defined here MUST agree byte-for-byte
-// with luxfi/quasar SPEC.md §QuasarCert.
+// with lux.network/quasar SPEC.md §QuasarCert.
 //
 // Quasar consensus runs up to three independent cryptographic
 // signing paths in parallel:
@@ -27,7 +27,7 @@
 // Quasar signing via [signer.TripleSignRound1] runs all three paths in parallel.
 // An adversary must break ECDL AND Module-LWE AND Module-SIS simultaneously.
 //
-// Inter-node transport uses ZAP (github.com/luxfi/zap) with optional PQ-TLS 1.3
+// Inter-node transport uses ZAP (lux.network/zap) with optional PQ-TLS 1.3
 // (Go 1.26 ML-KEM-768 default).
 //
 // GPU acceleration: this package composes BLS (crypto/bls), ML-DSA

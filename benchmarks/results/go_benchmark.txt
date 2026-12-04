@@ -1,6 +1,6 @@
 goos: darwin
 goarch: arm64
-pkg: github.com/luxfi/consensus/ai
+pkg: lux.network/consensus/ai
 cpu: Apple M1 Max
 BenchmarkUpdateChain-10             	29688598	       122.1 ns/op	      16 B/op	       1 allocs/op
 BenchmarkGetState-10                	17279208	       212.3 ns/op	     432 B/op	       5 allocs/op
@@ -12,4 +12,4 @@ BenchmarkSimpleModelLearn-10        	 5605466	       645.3 ns/op	    2327 B/op	 
 BenchmarkFeatureExtraction-10       	95982830	        37.20 ns/op	       0 B/op	       0 allocs/op
 BenchmarkSigmoid-10                 	638459846	         5.640 ns/op	       0 B/op	       0 allocs/op
 PASS
-ok  	github.com/luxfi/consensus/ai	39.251s
+ok  	lux.network/consensus/ai	39.251s

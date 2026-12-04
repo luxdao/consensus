@@ -440,7 +440,7 @@ func (p Parameters) Valid() error {
 // Local/devnet (3 / >= 1337) allows any K.
 //
 // The Lux primary-network IDs are convention-fixed: 1 = mainnet, 2 = testnet,
-// 3 = devnet, 1337 = localnet (see luxfi/constants). Key every floor to those
+// 3 = devnet, 1337 = localnet (see lux.network/constants). Key every floor to those
 // ids: a floor keyed to an id no Lux network carries never fires for the network
 // it is meant to protect.
 func (p Parameters) ValidateForNetwork(networkID uint32) error {

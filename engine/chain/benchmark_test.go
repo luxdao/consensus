@@ -9,8 +9,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/luxfi/consensus/engine/chain/chaintest"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/engine/chain/chaintest"
+	"lux.network/ids"
 )
 
 // BenchmarkEngine encapsulates the chain engine with additional tracking for benchmarks

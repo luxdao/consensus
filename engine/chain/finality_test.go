@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/consensus/config"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 // params5 is a 5-validator config: K=5, alpha=3 (BFT 3-of-5).

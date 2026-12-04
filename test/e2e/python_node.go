@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/luxfi/consensus/utils/ids"
+	"lux.network/consensus/utils/ids"
 )
 
 // PythonNode implements NodeRunner for Python implementation

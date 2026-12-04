@@ -2,7 +2,7 @@
 // See the file LICENSE for licensing terms.
 
 // round_signer.go -- PulsarRoundSigner: the Quasar cert-profile adapter that
-// implements luxfi/pulsar's RoundSigner by CONSUMING its primitives.
+// implements lux.network/pulsar's RoundSigner by CONSUMING its primitives.
 //
 // The three round methods map onto the consensus hot path:
 //
@@ -21,14 +21,14 @@
 package pulsar
 
 import (
-	pulsarlib "github.com/luxfi/pulsar/pkg/pulsar"
+	pulsarlib "lux.network/pulsar/pkg/pulsar"
 )
 
 // SignatureCore is the secret-bearing seam. Producing the final FIPS 204
 // ML-DSA signature requires the module matrix A, t1, the challenge, and the
 // per-coefficient public hint (FindHint over w' = A·z − c·t1·2^d). All of that
-// is package-private to luxfi/pulsar, so a sound implementation MUST live
-// inside that package and be injected here. Until luxfi/pulsar ships a
+// is package-private to lux.network/pulsar, so a sound implementation MUST live
+// inside that package and be injected here. Until lux.network/pulsar ships a
 // reviewed Boundary-Cleared / Carry-Elimination signer, no core is registered
 // and the profile fails closed (ErrProfileNotReady), falling back to Corona.
 //

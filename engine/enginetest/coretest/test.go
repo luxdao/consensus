@@ -5,7 +5,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // MockEngine provides a mock implementation for testing

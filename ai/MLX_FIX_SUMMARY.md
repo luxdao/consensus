@@ -2,7 +2,7 @@
 
 ## Problem
 The MLX benchmarks in `mlx_bench_test.go` were crashing with segmentation faults due to:
-1. Missing MLX Go bindings (`github.com/luxfi/mlx` didn't exist)
+1. Missing MLX Go bindings (`lux.network/mlx` didn't exist)
 2. Improper memory management and uninitialized pointers
 3. No proper C/Go interface for Metal GPU operations
 
@@ -11,7 +11,7 @@ Created a safe MLX backend implementation using CGO with proper memory managemen
 
 ### Key Changes
 
-1. **Removed non-existent dependency**: Removed `github.com/luxfi/mlx v0.29.4` from go.mod
+1. **Removed non-existent dependency**: Removed `lux.network/mlx v0.29.4` from go.mod
 
 2. **Implemented safe C wrapper** (`mlx.go`):
    - Added CGO bindings to Metal/Accelerate frameworks

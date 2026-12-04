@@ -21,8 +21,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/config"
+	"lux.network/ids"
 )
 
 // exportTO is a generous bound for EXPORT (Quasar) convergence in the in-process multinode sim.

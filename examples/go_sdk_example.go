@@ -11,8 +11,8 @@ import (
 	"log"
 	"time"
 
-	"github.com/luxfi/consensus/engine"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/engine"
+	"lux.network/ids"
 )
 
 // SimpleBlock implements the Block interface for testing

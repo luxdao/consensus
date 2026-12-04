@@ -14,11 +14,11 @@ import (
 	"sync"
 	"time"
 
-	validators "github.com/luxfi/consensus/validator"
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/warp"
+	validators "lux.network/consensus/validator"
+	"lux.network/database"
+	"lux.network/ids"
+	"lux.network/metric"
+	"lux.network/warp"
 )
 
 // Element represents an atomic operation element.

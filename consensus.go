@@ -6,8 +6,8 @@ package consensus
 import (
 	"errors"
 
-	"github.com/luxfi/consensus/engine"
-	"github.com/luxfi/consensus/types"
+	"lux.network/consensus/engine"
+	"lux.network/consensus/types"
 )
 
 // The names a caller needs to write down the signatures below. The protocol

@@ -26,11 +26,11 @@ import (
 	"log"
 	"time"
 
-	"github.com/luxfi/consensus/engine"
-	"github.com/luxfi/consensus/pkg/wire"
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/mldsa"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/engine"
+	"lux.network/consensus/pkg/wire"
+	"lux.network/crypto/bls"
+	"lux.network/crypto/mldsa"
+	"lux.network/ids"
 )
 
 // =============================================================================

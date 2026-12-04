@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/consensus/core/dag"
+	"lux.network/consensus/config"
+	"lux.network/consensus/core/dag"
 )
 
 // mockStore is a simple mock implementation for testing
@@ -405,7 +405,7 @@ func BenchmarkCertVerifyWithKeys(b *testing.B) {
 }
 
 // NOTE: Post-quantum threshold crypto tests live in the Pulsar package at
-// github.com/luxfi/corona/threshold. The quasar package uses that real
+// lux.network/corona/threshold. The quasar package uses that real
 // implementation via the Signer type in quasar.go.
 
 func TestBundle(t *testing.T) {

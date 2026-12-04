@@ -29,7 +29,7 @@
 //     DATA, never shares. The single-share property is structural, not
 //     incidental.
 //
-// HONEST SCOPE (see luxfi/pulsar BLOCKERS.md PULSAR-V12-PARALLEL-PQ): the Corona
+// HONEST SCOPE (see lux.network/pulsar BLOCKERS.md PULSAR-V12-PARALLEL-PQ): the Corona
 // leg here is a true no-reconstruct t-of-n threshold (Ring-LWE shares are
 // linear, so a dealerless Pedersen DKG + per-node signing never reconstructs
 // the secret). The Pulsar leg's SIGNATURE is a real FIPS-204 ML-DSA group-key
@@ -46,8 +46,8 @@ import (
 	"errors"
 	"testing"
 
-	pulsarwire "github.com/luxfi/pulsar/pkg/pulsar"
-	coronaThreshold "github.com/luxfi/threshold/protocols/corona"
+	pulsarwire "lux.network/pulsar/pkg/pulsar"
+	coronaThreshold "lux.network/threshold/protocols/corona"
 )
 
 // Compile-time single-share witness. The ONLY Corona signing constructor on

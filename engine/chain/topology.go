@@ -23,9 +23,9 @@ import (
 	"math"
 	"time"
 
-	"github.com/luxfi/consensus/core/slashing"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/consensus/core/slashing"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 // ErrVoteWireCorrupt is returned by decodeSignedVote on any structural defect.

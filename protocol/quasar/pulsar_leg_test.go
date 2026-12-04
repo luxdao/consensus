@@ -7,7 +7,7 @@ import (
 	"crypto/rand"
 	"testing"
 
-	"github.com/luxfi/threshold/protocols/pulsar"
+	"lux.network/threshold/protocols/pulsar"
 )
 
 // signPulsarLegStock produces a stock single-key FIPS-204 ML-DSA-65 signature
@@ -23,7 +23,7 @@ import (
 // release that ships a poly-vector secret-share type (ML-DSA's s1 is non-linear
 // in the GF(257) seed-share, so the current KeyShare admits only the
 // reconstruct path); see the HONEST SCOPE note in consensus_cert_dualpq_test.go
-// and luxfi/pulsar BLOCKERS.md PULSAR-V12-PARALLEL-PQ. The permissionless
+// and lux.network/pulsar BLOCKERS.md PULSAR-V12-PARALLEL-PQ. The permissionless
 // guarantee comes from the dealerless Corona leg in AND-mode, exactly as
 // dualpq.go documents — this helper does NOT claim a Pulsar threshold ceremony.
 //

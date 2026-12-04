@@ -4,7 +4,7 @@
 package horizon
 
 import (
-	"github.com/luxfi/consensus/core/dag"
+	"lux.network/consensus/core/dag"
 )
 
 type VertexID [32]byte

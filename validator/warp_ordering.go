@@ -1,13 +1,13 @@
 // Copyright (C) 2019-2025, Lux Industries, Inc. All rights reserved.
 // See the file LICENSE for licensing terms.
 
-// Package validators re-exports github.com/luxfi/validators.
+// Package validators re-exports lux.network/validators.
 package validators
 
 import (
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/validators"
+	"lux.network/crypto/bls"
+	"lux.network/math/set"
+	"lux.network/validators"
 )
 
 // Sortable is an alias for validators.Sortable

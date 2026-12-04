@@ -23,7 +23,7 @@ package chain
 import (
 	"testing"
 
-	"github.com/luxfi/consensus/config"
+	"lux.network/consensus/config"
 )
 
 func TestCommitteeSizers_ActiveClampEqualsFeasibleReference(t *testing.T) {

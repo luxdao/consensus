@@ -3,7 +3,7 @@ package core
 import (
 	"context"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // Decidable represents something that can be decided upon

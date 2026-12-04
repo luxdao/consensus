@@ -24,12 +24,12 @@
 //	          + Magnetar (+ P3Q)        = POLARIS_MAX (+ P3Q fallback lane)
 //
 // Each lane is the REAL one:
-//   - Beam      : luxfi/crypto/bls aggregate verify (one aggregate signature)
+//   - Beam      : lux.network/crypto/bls aggregate verify (one aggregate signature)
 //   - Pulsar    : (a) TALUS compact threshold sig = ONE FIPS-204 ML-DSA-65 verify
 //     (b) Sampled cert = r dealerless-committee ML-DSA-65 verifies
 //     over the unbiasable-sortition plan (the default HYBRID_PQ,
 //     n=8,t=7,m=12,r=8 = PulsarHybridPQv1)
-//   - Corona    : luxfi/threshold/protocols/corona Ring-LWE threshold verify
+//   - Corona    : lux.network/threshold/protocols/corona Ring-LWE threshold verify
 //     (O(1): one group signature, committee size only affects SIGN)
 //   - Magnetar  : VerifyMagnetarQuorum = N independent FIPS-205 SLH-DSA-192s
 //     verifies (Track-A trustless rollup, O(N))
@@ -57,8 +57,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/crypto/bls"
-	coronaThreshold "github.com/luxfi/threshold/protocols/corona"
+	"lux.network/crypto/bls"
+	coronaThreshold "lux.network/threshold/protocols/corona"
 )
 
 // ---------------------------------------------------------------------------

@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/luxfi/consensus/engine"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/engine"
+	"lux.network/ids"
 )
 
 // UTXO represents an unspent transaction output identifier

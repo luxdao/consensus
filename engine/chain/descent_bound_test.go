@@ -21,7 +21,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // servingNode is a node holding finalized history at [1, count], each height with

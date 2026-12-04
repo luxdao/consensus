@@ -20,7 +20,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // TestPlainTallyCountsDistinctVotersOnly — one validator, one signed vote,

@@ -30,11 +30,11 @@ import (
 	"errors"
 	"time"
 
-	"github.com/luxfi/crypto/bls"
-	magnetar "github.com/luxfi/magnetar/ref/go/pkg/magnetar"
-	pulsarwire "github.com/luxfi/pulsar/pkg/pulsar"
-	coronaThreshold "github.com/luxfi/threshold/protocols/corona"
-	pulsar "github.com/luxfi/threshold/protocols/pulsar"
+	"lux.network/crypto/bls"
+	magnetar "lux.network/magnetar/ref/go/pkg/magnetar"
+	pulsarwire "lux.network/pulsar/pkg/pulsar"
+	coronaThreshold "lux.network/threshold/protocols/corona"
+	pulsar "lux.network/threshold/protocols/pulsar"
 )
 
 // ErrPolarisMissingLeg is returned by ComposePolaris when any of the

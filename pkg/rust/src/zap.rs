@@ -7,7 +7,7 @@
 //! Nothing here knows what a vote is, and nothing here knows what a chain is.
 //!
 //! It is the same wire the other two lanes already speak. Go writes it in
-//! `luxfi/api/zap` (`transport.go`: `WriteMessage`/`ReadMessage`, `Buffer`,
+//! `lux.network/api/zap` (`transport.go`: `WriteMessage`/`ReadMessage`, `Buffer`,
 //! `Reader`); C++ reads and writes it in `luxcpp/zap`
 //! (`include/lux/zap/wire.hpp`), which names the Go file as its own reference.
 //! Rust had no such reader, so the Rust lane could not carry a consensus vote
@@ -22,7 +22,7 @@
 //! Go's `Buffer.WriteBytes` and C++'s `Writer::write_bytes` byte for byte.
 //!
 //! WHY NOT `hanzo-zap`: that crate speaks a different protocol that shares the
-//! name — the arena message format of `luxfi/zap` (magic `ZAP\0`, a 16-byte
+//! name — the arena message format of `lux.network/zap` (magic `ZAP\0`, a 16-byte
 //! header, relative-offset slots) framed by a **little-endian** length and no
 //! type byte. It is not this wire, and a vote written with it is not a frame
 //! any Go or C++ peer can read.
@@ -296,7 +296,7 @@ mod tests {
     }
 
     /// The frame's constants are not this crate's to choose. Every one of them
-    /// is read off `luxfi/api/zap` (`wire.go`) and matched by `luxcpp/zap`
+    /// is read off `lux.network/api/zap` (`wire.go`) and matched by `luxcpp/zap`
     /// (`include/lux/zap/wire.hpp`); a frame written under any other value is
     /// one no Go or C++ peer can read. Pinning them here means a change to one
     /// of them stops being a silent fork of the wire.

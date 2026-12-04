@@ -41,8 +41,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/consensus/protocol/quasar"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/protocol/quasar"
+	"lux.network/ids"
 )
 
 // ErrQuasarWitnessUnavailable is returned when a quasar.WeightedQuorumCert is

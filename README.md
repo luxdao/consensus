@@ -2,13 +2,13 @@
 
 # Lux Consensus
 
-[![Open in Hanzo](https://hanzo.app/badges/open-in-hanzo.svg)](https://hanzo.app/dev/open?repo=github.com/luxfi/consensus&ref=main&action=open) [![Edit with Hanzo](https://hanzo.app/badges/edit-with-hanzo.svg)](https://hanzo.app/dev/open?repo=github.com/luxfi/consensus&ref=main&action=edit)
+[![Open in Hanzo](https://hanzo.app/badges/open-in-hanzo.svg)](https://hanzo.app/dev/open?repo=lux.network/consensus&ref=main&action=open) [![Edit with Hanzo](https://hanzo.app/badges/edit-with-hanzo.svg)](https://hanzo.app/dev/open?repo=lux.network/consensus&ref=main&action=edit)
 
 > Lux is not merely adding post-quantum signatures to a chain; it defines a hybrid finality architecture for DAG-native consensus, with protocol-agnostic threshold lifecycle, post-quantum threshold sealing, and cross-chain propagation of Horizon finality.
 
-See [LP-105 §Claims and evidence](https://github.com/luxfi/lps/blob/main/LP-105-lux-stack-lexicon.md#claims-and-evidence) for the canonical claims/evidence table and the ten architectural commitments — single source of truth.
+See [LP-105 §Claims and evidence](https://github.com/luxdao/lps/blob/main/LP-105-lux-stack-lexicon.md#claims-and-evidence) for the canonical claims/evidence table and the ten architectural commitments — single source of truth.
 
-[![CI Status](https://github.com/luxfi/consensus/actions/workflows/ci.yml/badge.svg)](https://github.com/luxfi/consensus/actions)
+[![CI Status](https://github.com/luxdao/consensus/actions/workflows/ci.yml/badge.svg)](https://github.com/luxdao/consensus/actions)
 [![Go Version](https://img.shields.io/badge/go-1.26-blue)](https://go.dev)
 
 ## What decides finality
@@ -115,7 +115,7 @@ trade-offs:
 | triple | 40 ms | 3.3 s | 4.3 ms | 102 KB | 981 MB |
 
 Pulsar / triple include the full 2-round Pulsar threshold protocol
-(`github.com/luxfi/pulsar/threshold` — Pulsar is Lux's variant with
+(`lux.network/pulsar/threshold` — Pulsar is Lux's variant with
 DKG2 and Pulsar-SHA3 hash suite). Production parameters M=8, N=7,
 LogN=8 (ring degree 256), Q=2^48-ish: classical 2^142, quantum 2^130.
 Cert-size floor of ~33 KB is set by the (C, Z, Delta) ring polynomials;
@@ -146,7 +146,7 @@ consensus/
   runtime/        VM wiring (chain IDs, validators, logging)
   pkg/wire/       Wire protocol credentials (ML-DSA-44/65/87 + BLS + Ed25519)
   bench/          Benchmarks
-  version/        Re-exports github.com/luxfi/version
+  version/        Re-exports lux.network/version
 ```
 
 ## Consensus Flow
@@ -169,7 +169,7 @@ Photon (select committee) -> Wave (threshold vote per frontier vertex)
 After consensus decision, the Quasar signing layer produces threshold certificates:
 
 1. BLS: single-round threshold share via `crypto/threshold`
-2. Pulsar: 2-round Ring-LWE threshold via `luxfi/corona/threshold`
+2. Pulsar: 2-round Ring-LWE threshold via `lux.network/corona/threshold`
 3. ML-DSA-65: single-round FIPS 204 identity signature
 
 All three run in parallel. A block is quantum-final when all configured certificate
@@ -189,7 +189,7 @@ layers are valid.
 ## Quick Start
 
 ```go
-import "github.com/luxfi/consensus"
+import "lux.network/consensus"
 
 chain := consensus.NewChain(consensus.DefaultConfig())
 

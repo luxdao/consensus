@@ -55,33 +55,33 @@ neighbouring checkouts use the tagged version directly.
 
 ```
 require (
-    github.com/luxfi/pulsar    v0.1.0-rc1-pq-consensus-freeze
-    github.com/luxfi/threshold v0.1.0-rc1-pq-consensus-freeze
-    github.com/luxfi/lens      v0.1.0-rc1-pq-consensus-freeze // indirect
+    lux.network/pulsar    v0.1.0-rc1-pq-consensus-freeze
+    lux.network/threshold v0.1.0-rc1-pq-consensus-freeze
+    lux.network/lens      v0.1.0-rc1-pq-consensus-freeze // indirect
 )
-replace github.com/luxfi/pulsar    => ../pulsar    // pinned to v0.1.0-rc1-pq-consensus-freeze; see go-mod-pin.md
-replace github.com/luxfi/threshold => ../threshold // pinned to v0.1.0-rc1-pq-consensus-freeze; see go-mod-pin.md
-replace github.com/luxfi/lens      => ../lens      // pinned to v0.1.0-rc1-pq-consensus-freeze; see go-mod-pin.md
+replace lux.network/pulsar    => ../pulsar    // pinned to v0.1.0-rc1-pq-consensus-freeze; see go-mod-pin.md
+replace lux.network/threshold => ../threshold // pinned to v0.1.0-rc1-pq-consensus-freeze; see go-mod-pin.md
+replace lux.network/lens      => ../lens      // pinned to v0.1.0-rc1-pq-consensus-freeze; see go-mod-pin.md
 ```
 
 ### threshold/go.mod
 
 ```
 require (
-    github.com/luxfi/lens   v0.1.0-rc1-pq-consensus-freeze
-    github.com/luxfi/pulsar v0.1.0-rc1-pq-consensus-freeze
+    lux.network/lens   v0.1.0-rc1-pq-consensus-freeze
+    lux.network/pulsar v0.1.0-rc1-pq-consensus-freeze
 )
 replace (
-    github.com/luxfi/lens   => ../lens   // pinned to v0.1.0-rc1-pq-consensus-freeze; see go-mod-pin.md
-    github.com/luxfi/pulsar => ../pulsar // pinned to v0.1.0-rc1-pq-consensus-freeze; see go-mod-pin.md
+    lux.network/lens   => ../lens   // pinned to v0.1.0-rc1-pq-consensus-freeze; see go-mod-pin.md
+    lux.network/pulsar => ../pulsar // pinned to v0.1.0-rc1-pq-consensus-freeze; see go-mod-pin.md
 )
 ```
 
 ### warp/go.mod
 
 ```
-require github.com/luxfi/pulsar v0.1.0-rc1-pq-consensus-freeze
-replace github.com/luxfi/pulsar => ../pulsar // pinned to v0.1.0-rc1-pq-consensus-freeze; see go-mod-pin.md
+require lux.network/pulsar v0.1.0-rc1-pq-consensus-freeze
+replace lux.network/pulsar => ../pulsar // pinned to v0.1.0-rc1-pq-consensus-freeze; see go-mod-pin.md
 ```
 
 ## Verifying the Pin

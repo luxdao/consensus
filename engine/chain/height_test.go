@@ -20,10 +20,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/consensus/core/slashing"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/consensus/config"
+	"lux.network/consensus/core/slashing"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 // params4 is the MINIMAL Byzantine-fault-tolerant config: K=4, α=3 (3-of-4),

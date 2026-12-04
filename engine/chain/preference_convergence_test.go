@@ -7,7 +7,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // TestPreference_ConvergesSiblings_NoDownLeaderHalt proves the down-leader

@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // voteBytesFor is seat `seat`'s signed accept vote on blk, over the position node

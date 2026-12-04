@@ -4,7 +4,7 @@ import (
 	"crypto/rand"
 	"encoding/binary"
 
-	"github.com/luxfi/consensus/core/types"
+	"lux.network/consensus/core/types"
 )
 
 // Cut provides random cutting of peers for consensus voting (like a prism cuts light)

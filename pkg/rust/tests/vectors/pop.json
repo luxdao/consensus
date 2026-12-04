@@ -1,6 +1,6 @@
 {
   "note": "Message = node(20) || compressed-G1-pubkey(48), 68 bytes, no separator, signed under DST as a BLS12-381 min_pk proof of possession (compressed G2, 96 bytes). Verify order: encoding, then possession. A conforming implementation must accept exactly the valid case and refuse every other with the named error class.",
-  "source": "github.com/luxfi/consensus/validator/pop",
+  "source": "lux.network/consensus/validator/pop",
   "dst": "BLS_POP_BLS12381G2_XMD:SHA-256_SSWU_RO_POP_",
   "node_len": 20,
   "key_len": 48,

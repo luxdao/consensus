@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // TestConvergence_SettleWindow_OperatorOverride proves N4: an explicit

@@ -41,7 +41,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // --- a block that carries a P-chain height (a proposervm SignedBlock would) ---

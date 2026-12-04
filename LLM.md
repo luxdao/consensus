@@ -1,12 +1,12 @@
 # Lux Consensus -- Agent Knowledge Base
 
-**Repository**: github.com/luxfi/consensus
+**Repository**: lux.network/consensus
 **Latest Tag**: v1.26.0
 **Go**: 1.26.1
 
 ## November 2026 Module-LWE assessment
 
-The published research does not establish a practical break of Quasar finality. Strict Quasar still combines two lattice legs. Standalone FIPS 205 SLH-DSA is outside that family, but Magnetar's threshold/proof track is unfinished. `luxfi/proofs/lean/Quasar/CapabilityUpgrade.lean` is only an abstract policy-list model, not evidence that Polaris Max is production-ready; no Magnetar-based upgrade is recommended. See `README.md` for scope and sources.
+The published research does not establish a practical break of Quasar finality. Strict Quasar still combines two lattice legs. Standalone FIPS 205 SLH-DSA is outside that family, but Magnetar's threshold/proof track is unfinished. `lux.network/proofs/lean/Quasar/CapabilityUpgrade.lean` is only an abstract policy-list model, not evidence that Polaris Max is production-ready; no Magnetar-based upgrade is recommended. See `README.md` for scope and sources.
 
 ## Quasar Family of Consensus
 
@@ -110,9 +110,9 @@ a time, typed rejects, registry-mediated suite dispatch (no suite string can rea
 wrong lane's verifier), no clever shortcuts. It is NOT constant-time — it early-returns
 on the first failing leg.
 
-**Decomplect.** The dealerless PQ core (Pulsar / Corona, via `luxfi/threshold`) imports
-NEITHER `luxfi/mpc` NOR `luxfi/tee` — those are optional, cross-repo extensions (absent
-from this module's `go.mod`). Attestation verification is the separate `luxfi/cc` leaf
+**Decomplect.** The dealerless PQ core (Pulsar / Corona, via `lux.network/threshold`) imports
+NEITHER `lux.network/mpc` NOR `lux.network/tee` — those are optional, cross-repo extensions (absent
+from this module's `go.mod`). Attestation verification is the separate `lux.network/cc` leaf
 with orthogonal vendor Kinds.
 
 The `MLDSAProof`/Groth16 3-tuple below is the SUPERSEDED prior design.
@@ -145,7 +145,7 @@ Modes (each layer independently toggleable):
 - Full Quasar + Z-Chain ZKP: production mode (succinct certificate)
 
 `IsTripleMode()` checks all three signing layers.
-Crypto: `luxfi/crypto/bls`, `luxfi/crypto/mldsa`, `luxfi/corona/threshold`.
+Crypto: `lux.network/crypto/bls`, `lux.network/crypto/mldsa`, `lux.network/corona/threshold`.
 
 ### PQ Mode Selection
 
@@ -173,7 +173,7 @@ Bench (Apple M1, n=21):
 | bls-mldsa | 369µs | 8.5ms | 3.4ms | 69 KB | 665 MB |
 | bls-rt | 39ms | 3.3s | 1.6ms | 33 KB | 318 MB |
 
-The Pulsar layer is implemented by **Pulsar** (`github.com/luxfi/pulsar/threshold`)
+The Pulsar layer is implemented by **Pulsar** (`lux.network/pulsar/threshold`)
 — Lux's variant with DKG2 (`pulsar/dkg2/`) and Pulsar-SHA3 hash suite
 (`pulsar/hash/sp800_185.go`, KMAC over cSHAKE256). Pulsar params are
 byte-identical to the original Pulsar: M=8, N=7, LogN=8 (ring degree
@@ -249,7 +249,7 @@ No collisions. See `crypto/mldsa.SignCtx`/`VerifySignatureCtx` (same for slhdsa)
 
 ### Transport
 
-Inter-node: ZAP (`github.com/luxfi/zap`), NOT p2p or gRPC/protobuf.
+Inter-node: ZAP (`lux.network/zap`), NOT p2p or gRPC/protobuf.
 
 ## Package Layout
 
@@ -271,7 +271,7 @@ types/                Block, Vote, Config, Decision, bag/
 runtime/              VM wiring (chain IDs, validators)
 pkg/wire/             Wire credentials (ML-DSA-44/65/87, BLS, Ed25519)
 bench/                Benchmarks (ZAP throughput, Lux vs prior-gen EVM)
-version/              Re-exports github.com/luxfi/version
+version/              Re-exports lux.network/version
 ```
 
 ## Performance (Measured)
@@ -780,7 +780,7 @@ stake floors across the full u64 range, the count thresholds, the ladder, the
 per-epoch FPC seed, and θ/α to the exact IEEE-754 bit over 192 recorded cases.
 
 NOT conformant, and known:
-- The sampler's `NodeID` is 32 bytes; `luxfi/ids.NodeID` and every certificate
+- The sampler's `NodeID` is 32 bytes; `lux.network/ids.NodeID` and every certificate
   on the wire use 20. `finality::Node` is the correct width; `quasar` has not
   been moved onto it, so a node's sampling identity and its signing identity
   are populated separately by the caller.
@@ -794,7 +794,7 @@ NOT conformant, and known:
 
 `bls` carries the ciphersuite Lux signs under —
 `BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_NUL_`, public keys 48 bytes in G1,
-signatures 96 bytes in G2, matching `luxfi/crypto/bls`.
+signatures 96 bytes in G2, matching `lux.network/crypto/bls`.
 
 `benches/consensus_bench.rs` measures the round and certificate hot paths.
 Signature verification is per-vote, as Go's `QuorumCert.Verify` is, and it
@@ -804,11 +804,11 @@ to one pairing, but only behind proof-of-possession — without it, aggregation
 is a rogue-key attack.
 
 ### Dependencies (Critical)
-- `github.com/luxfi/crypto` -- BLS, ML-DSA, threshold signing
-- `github.com/luxfi/corona` -- Ring-LWE threshold signatures
-- `github.com/luxfi/zap` -- Zero-copy wire protocol
-- `github.com/luxfi/ids` -- ID types
-- `github.com/luxfi/version` -- Version management
+- `lux.network/crypto` -- BLS, ML-DSA, threshold signing
+- `lux.network/corona` -- Ring-LWE threshold signatures
+- `lux.network/zap` -- Zero-copy wire protocol
+- `lux.network/ids` -- ID types
+- `lux.network/version` -- Version management
 
 ### ValidatorSchemeID — cross-axis NodeIDScheme gate
 
@@ -827,14 +827,14 @@ MUST present on this chain.
 - `ErrValidatorSchemeMismatch` is the typed error consumers match
   against; mirrors `ids.ErrNodeIDSchemeMismatch` at the wire-decode layer.
 
-The wire bytes are shared with `luxfi/ids.NodeIDScheme`. A test pins
+The wire bytes are shared with `lux.network/ids.NodeIDScheme`. A test pins
 the alignment in literal form so a renumber in either enum trips CI.
 
 ### Bag Package
 Canonical location: `types/bag`. All repos should import from here.
 
 ### Version
-Managed via `github.com/luxfi/version` (re-exported in `version/`).
+Managed via `lux.network/version` (re-exported in `version/`).
 Do not hardcode version strings in this repo.
 
 ## Rules

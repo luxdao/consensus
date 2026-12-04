@@ -1,8 +1,8 @@
-// Package uptimemock re-exports github.com/luxfi/validators/uptime/uptimemock.
+// Package uptimemock re-exports lux.network/validators/uptime/uptimemock.
 package uptimemock
 
 import (
-	"github.com/luxfi/validators/uptime/uptimemock"
+	"lux.network/validators/uptime/uptimemock"
 )
 
 // MockUptimeTracker is an alias for uptimemock.MockUptimeTracker

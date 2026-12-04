@@ -5,8 +5,8 @@ package core
 import (
 	"context"
 
-	"github.com/luxfi/consensus/engine/interfaces"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/engine/interfaces"
+	"lux.network/ids"
 )
 
 // BlockState represents block storage for consensus

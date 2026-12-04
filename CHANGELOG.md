@@ -159,5 +159,5 @@ Run benchmarks with:
 
 ## Links
 
-- [v1.21.0]: https://github.com/luxfi/consensus/releases/tag/v1.21.0
-- [v1.17.0]: https://github.com/luxfi/consensus/releases/tag/v1.17.0
+- [v1.21.0]: https://github.com/luxdao/consensus/releases/tag/v1.21.0
+- [v1.17.0]: https://github.com/luxdao/consensus/releases/tag/v1.17.0

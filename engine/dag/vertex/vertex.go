@@ -3,8 +3,8 @@ package vertex
 import (
 	"context"
 
-	"github.com/luxfi/consensus/core/choices"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/core/choices"
+	"lux.network/ids"
 )
 
 // Vertex represents a vertex in the DAG

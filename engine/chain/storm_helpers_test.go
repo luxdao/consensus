@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/config"
+	"lux.network/ids"
 )
 
 // storm_helpers_test.go — the shared STORM-INERT harness. Competing siblings must

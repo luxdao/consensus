@@ -35,7 +35,7 @@ package quasar
 import (
 	"crypto/subtle"
 
-	"github.com/luxfi/consensus/config"
+	"lux.network/consensus/config"
 	"golang.org/x/crypto/sha3"
 )
 

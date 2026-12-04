@@ -18,7 +18,7 @@ src/
 ### Go (`/src/go/`)
 - **Status**: Production-ready
 - **Use Case**: Core blockchain node integration
-- **Import Path**: `github.com/luxfi/consensus` (via go.work at root)
+- **Import Path**: `lux.network/consensus` (via go.work at root)
 - **Features**: Full integration with Lux node, concurrent processing
 
 ### C (`/src/c/`)

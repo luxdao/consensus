@@ -5,12 +5,12 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/luxfi/consensus/core/choices"
-	"github.com/luxfi/consensus/runtime"
-	"github.com/luxfi/consensus/version"
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/warp"
+	"lux.network/consensus/core/choices"
+	"lux.network/consensus/runtime"
+	"lux.network/consensus/version"
+	"lux.network/database"
+	"lux.network/ids"
+	"lux.network/warp"
 )
 
 // Status re-exports from choices for consistency

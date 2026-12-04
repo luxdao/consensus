@@ -10,10 +10,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/accel/ops/consensus"
+	"lux.network/accel/ops/consensus"
 )
 
-// Backend provides GPU-accelerated consensus using luxfi/accel.
+// Backend provides GPU-accelerated consensus using lux.network/accel.
 type Backend struct {
 	mu          sync.RWMutex
 	batchSize   int
@@ -126,7 +126,7 @@ func (b *Backend) GetDeviceInfo() string {
 	if !b.initialized {
 		return ""
 	}
-	return "luxfi/accel consensus accelerator"
+	return "lux.network/accel consensus accelerator"
 }
 
 // NewMLXBackend creates a backend with MLX-compatible settings.

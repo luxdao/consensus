@@ -11,7 +11,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/luxfi/consensus/config"
+	"lux.network/consensus/config"
 )
 
 func main() {

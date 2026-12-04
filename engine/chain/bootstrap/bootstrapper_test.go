@@ -17,8 +17,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/engine/chain/block"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/engine/chain/block"
+	"lux.network/ids"
 )
 
 // tBlock is a minimal identity-preserving test block. Its bytes encode its id, so a

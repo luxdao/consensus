@@ -33,7 +33,7 @@
 // anything — it emits compact post-quantum EVIDENCE of a digest the consensus
 // has ALREADY finalized. The committee needs exactly one property: UNFORGEABILITY
 // (an adversary controlling < t of its n members cannot produce the committee
-// group signature). The dealerless Mithril RSS DKG (luxfi/dkg/rss, luxfi/pulsar
+// group signature). The dealerless Mithril RSS DKG (lux.network/dkg/rss, lux.network/pulsar
 // mithril_rss.go) provides exactly that, and the threshold output is a STANDARD
 // ML-DSA signature whose EUF-CMA reduces to Module-LWE / Module-SIS, verifiable
 // under an unmodified FIPS-204 verifier (pulsarwire.VerifyBytes).
@@ -53,7 +53,7 @@
 //   - which finality posture requires it       → pulsar_sampled_policy.go
 package quasar
 
-import "github.com/luxfi/ids"
+import "lux.network/ids"
 
 // PulsarCommitteeCert is one sampled dealerless-Mithril committee's contribution:
 // a single ORDINARY FIPS-204 ML-DSA group signature over the canonical sampled

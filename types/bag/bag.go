@@ -3,7 +3,7 @@
 
 // Package bag provides multiset data structures for vote collection and counting.
 // This is the canonical bag implementation for all Lux packages.
-// Import from: github.com/luxfi/consensus/types/bag
+// Import from: lux.network/consensus/types/bag
 package bag
 
 import (
@@ -12,7 +12,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/luxfi/math/set"
+	"lux.network/math/set"
 )
 
 const minBagSize = 16

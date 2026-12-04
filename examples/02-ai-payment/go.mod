@@ -1,10 +1,10 @@
-module github.com/luxfi/consensus/examples/02-ai-payment
+module lux.network/consensus/examples/02-ai-payment
 
 go 1.26.8
 
-require github.com/luxfi/consensus v1.36.2
+require lux.network/consensus v1.36.96
 
-replace github.com/luxfi/consensus => ../..
+replace lux.network/consensus => ../..
 
 require (
 	filippo.io/edwards25519 v1.2.0 // indirect
@@ -22,29 +22,29 @@ require (
 	github.com/gtank/ristretto255 v0.2.0 // indirect
 	github.com/holiman/uint256 v1.3.2 // indirect
 	github.com/klauspost/cpuid/v2 v2.3.0 // indirect
-	github.com/luxfi/accel v1.2.4 // indirect
-	github.com/luxfi/cache v1.3.1 // indirect
-	github.com/luxfi/constants v1.6.2 // indirect
-	github.com/luxfi/container v0.2.2 // indirect
-	github.com/luxfi/corona v0.10.4 // indirect
-	github.com/luxfi/crypto v1.20.2 // indirect
-	github.com/luxfi/dkg v0.3.5 // indirect
-	github.com/luxfi/geth v1.20.2 // indirect
-	github.com/luxfi/ids v1.3.2 // indirect
-	github.com/luxfi/lattice/v7 v7.1.4 // indirect
-	github.com/luxfi/lens v0.2.1 // indirect
-	github.com/luxfi/log v1.4.3 // indirect
-	github.com/luxfi/magnetar v1.2.3 // indirect
-	github.com/luxfi/math v1.5.1 // indirect
-	github.com/luxfi/math/big v0.1.0 // indirect
-	github.com/luxfi/mdns v0.1.1 // indirect
-	github.com/luxfi/metric v1.8.1 // indirect
-	github.com/luxfi/mlwe v0.3.0 // indirect
-	github.com/luxfi/mock v0.1.1 // indirect
-	github.com/luxfi/pulsar v1.9.2 // indirect
-	github.com/luxfi/sampler v1.1.0 // indirect
-	github.com/luxfi/threshold v1.12.3 // indirect
-	github.com/luxfi/zap v1.2.6 // indirect
+	lux.network/accel v1.3.4 // indirect
+	lux.network/cache v1.3.6 // indirect
+	lux.network/constants v1.6.6 // indirect
+	lux.network/container v0.2.6 // indirect
+	lux.network/corona v0.10.7 // indirect
+	lux.network/crypto v1.20.14 // indirect
+	lux.network/dkg v0.5.1 // indirect
+	lux.network/geth v1.20.4 // indirect
+	lux.network/ids v1.3.5 // indirect
+	lux.network/lattice/v7 v7.1.8 // indirect
+	lux.network/lens v0.2.4 // indirect
+	lux.network/log v1.6.4 // indirect
+	lux.network/magnetar v1.4.2 // indirect
+	lux.network/math v1.5.4 // indirect
+	lux.network/math/big v0.1.1 // indirect
+	lux.network/mdns v0.2.2 // indirect
+	lux.network/metric v1.11.4 // indirect
+	lux.network/mlwe v0.3.1 // indirect
+	lux.network/mock v0.2.1 // indirect
+	lux.network/pulsar v1.9.8 // indirect
+	lux.network/sampler v1.2.1 // indirect
+	lux.network/threshold v1.12.17 // indirect
+	lux.network/zap v1.2.12 // indirect
 	github.com/mattn/go-colorable v0.1.15 // indirect
 	github.com/mattn/go-isatty v0.0.22 // indirect
 	github.com/miekg/dns v1.1.72 // indirect

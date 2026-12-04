@@ -15,10 +15,10 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/luxfi/consensus"
-	"github.com/luxfi/consensus/core/dag"
-	"github.com/luxfi/consensus/protocol/wave/fpc"
-	"github.com/luxfi/ids"
+	"lux.network/consensus"
+	"lux.network/consensus/core/dag"
+	"lux.network/consensus/protocol/wave/fpc"
+	"lux.network/ids"
 )
 
 func main() {

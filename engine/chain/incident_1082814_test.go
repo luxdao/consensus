@@ -39,9 +39,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/core/slashing"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/consensus/core/slashing"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 // isErr is errors.Is, named locally for terse matrix assertions.

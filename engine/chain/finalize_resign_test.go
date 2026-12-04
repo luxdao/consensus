@@ -35,7 +35,7 @@ package chain
 import (
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // TestFinalizeThenResign_DecidedHeightIsUnsignable drives the real functions the finalizer

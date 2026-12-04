@@ -25,7 +25,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // TestPathFromTip_RebaseOntoTip_Finalizes pins the walk: when the canonical rebase lands

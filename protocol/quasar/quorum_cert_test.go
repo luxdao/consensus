@@ -9,9 +9,9 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/crypto/mldsa"
-	magnetar "github.com/luxfi/magnetar/ref/go/pkg/magnetar"
+	"lux.network/consensus/config"
+	"lux.network/crypto/mldsa"
+	magnetar "lux.network/magnetar/ref/go/pkg/magnetar"
 )
 
 // ----------------------------------------------------------------------------

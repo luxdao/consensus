@@ -3,7 +3,7 @@ package horizon
 import (
 	"testing"
 
-	"github.com/luxfi/consensus/core/dag"
+	"lux.network/consensus/core/dag"
 )
 
 // TestBlockView implements BlockView[string] for testing

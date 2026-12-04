@@ -30,7 +30,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 const emergeTO = 8 * time.Second // generous bound for emergent finalization under -race

@@ -5,7 +5,7 @@ import (
 	"os/exec"
 	"testing"
 
-	"github.com/luxfi/consensus/utils/ids"
+	"lux.network/consensus/utils/ids"
 )
 
 // Block represents a consensus block shared across all implementations

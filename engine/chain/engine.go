@@ -8,12 +8,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/consensus/core/slashing"
-	"github.com/luxfi/consensus/engine"
-	"github.com/luxfi/consensus/engine/chain/block"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/consensus/config"
+	"lux.network/consensus/core/slashing"
+	"lux.network/consensus/engine"
+	"lux.network/consensus/engine/chain/block"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 // -----------------------------------------------------------------------------
@@ -69,7 +69,7 @@ type BlockBuilder interface {
 // BlockBuilder. It force-aligns the VM's accepted/preferred head to `certified` — a
 // block the consensus finality ledger has just recorded — by DROPPING an UNCERTIFIED
 // provisional tip that ran ahead of (or diverged from) consensus finality. This is the
-// live counterpart of the offline accepted-tip rewind (luxfi/evm core.FinalizeRewind):
+// live counterpart of the offline accepted-tip rewind (lux.network/evm core.FinalizeRewind):
 // the EVM's SetPreference refuses to move its head below its own accepted tip ("cannot
 // orphan finalized block"), so a divergence requires an explicit reconcile primitive to
 // resolve WITHOUT crashing the node.

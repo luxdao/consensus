@@ -21,7 +21,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/consensus/config"
+	"lux.network/consensus/config"
 )
 
 // RoundDigest is the 32-byte certificate subject for a consensus round.

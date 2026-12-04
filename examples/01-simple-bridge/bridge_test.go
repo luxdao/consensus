@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/dex/pkg/lx"
+	"lux.network/dex/pkg/lx"
 )
 
 func TestBridgeCreation(t *testing.T) {

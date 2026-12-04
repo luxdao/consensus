@@ -10,7 +10,7 @@ import (
 	"sync"
 )
 
-// Backend provides a pure-Go consensus backend when luxfi/accel is not available.
+// Backend provides a pure-Go consensus backend when lux.network/accel is not available.
 // This fallback allows the package to compile without CGO dependencies.
 type Backend struct {
 	mu          sync.RWMutex

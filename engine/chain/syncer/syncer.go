@@ -25,9 +25,9 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/consensus/core/types"
-	"github.com/luxfi/consensus/engine/chain/block"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/core/types"
+	"lux.network/consensus/engine/chain/block"
+	"lux.network/ids"
 )
 
 // Database keys for persistent consensus state.

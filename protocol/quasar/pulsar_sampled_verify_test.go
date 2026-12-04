@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/luxfi/ids"
-	pulsarwire "github.com/luxfi/pulsar/pkg/pulsar"
+	"lux.network/ids"
+	pulsarwire "lux.network/pulsar/pkg/pulsar"
 )
 
 // mapResolver is a test CommitteeKeyResolver backed by a map. A committee with

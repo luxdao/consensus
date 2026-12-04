@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 func pend(b *Block) *PendingBlock { return &PendingBlock{ConsensusBlock: b, ProposedAt: time.Now()} }

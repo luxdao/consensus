@@ -6,7 +6,7 @@ import (
 	"errors"
 	"sync"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 var (

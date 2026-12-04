@@ -22,7 +22,7 @@ package chain
 import (
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // mkID builds a distinct, order-controllable ids.ID from a 16-bit seed placed in the

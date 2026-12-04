@@ -11,7 +11,7 @@ import (
 	"math/big"
 	"time"
 
-	"github.com/luxfi/dex/pkg/lx"
+	"lux.network/dex/pkg/lx"
 )
 
 func main() {

@@ -1,4 +1,4 @@
-module github.com/luxfi/consensus
+module lux.network/consensus
 
 go 1.27.1
 
@@ -7,24 +7,24 @@ exclude github.com/ethereum/go-ethereum v1.10.26
 exclude github.com/ethereum/go-ethereum v1.16.3
 
 require (
-	github.com/luxfi/accel v1.2.4
-	github.com/luxfi/constants v1.6.2
-	github.com/luxfi/crypto v1.20.2
-	github.com/luxfi/database v1.21.5
-	github.com/luxfi/dkg v0.3.5
-	github.com/luxfi/ids v1.3.2
-	github.com/luxfi/lattice/v7 v7.1.4
-	github.com/luxfi/log v1.4.3
-	github.com/luxfi/magnetar v1.2.3
-	github.com/luxfi/math v1.5.1
-	github.com/luxfi/metric v1.8.1
-	github.com/luxfi/p2p v1.22.1
-	github.com/luxfi/pulsar v1.9.2
-	github.com/luxfi/runtime v1.3.1
-	github.com/luxfi/threshold v1.12.3
-	github.com/luxfi/validators v1.3.1
-	github.com/luxfi/version v1.0.1
-	github.com/luxfi/warp v1.24.1
+	lux.network/accel v1.3.4
+	lux.network/constants v1.6.6
+	lux.network/crypto v1.20.14
+	lux.network/database v1.21.6
+	lux.network/dkg v0.5.1
+	lux.network/ids v1.3.5
+	lux.network/lattice/v7 v7.1.8
+	lux.network/log v1.6.4
+	lux.network/magnetar v1.4.2
+	lux.network/math v1.5.4
+	lux.network/metric v1.11.4
+	lux.network/p2p v1.22.4
+	lux.network/pulsar v1.9.8
+	lux.network/runtime v1.3.3
+	lux.network/threshold v1.12.17
+	lux.network/validators v1.3.6
+	lux.network/version v1.1.3
+	lux.network/warp v1.24.3
 	github.com/prometheus/client_golang v1.23.2
 	github.com/prometheus/client_model v0.6.2
 	github.com/stretchr/testify v1.11.1
@@ -99,26 +99,26 @@ require (
 	github.com/klauspost/crc32 v1.3.0 // indirect
 	github.com/kr/pretty v0.3.1 // indirect
 	github.com/kr/text v0.2.0 // indirect
-	github.com/luxfi/age v1.6.0 // indirect
-	github.com/luxfi/atomic v1.0.0 // indirect
-	github.com/luxfi/cache v1.3.1 // indirect
-	github.com/luxfi/compress v0.1.1 // indirect
-	github.com/luxfi/concurrent v0.1.1 // indirect
-	github.com/luxfi/container v0.2.2 // indirect
-	github.com/luxfi/corona v0.10.4 // indirect
-	github.com/luxfi/crypto/ipa v1.2.4 // indirect
-	github.com/luxfi/geth v1.20.2 // indirect
-	github.com/luxfi/lens v0.2.1 // indirect
-	github.com/luxfi/math/big v0.1.0 // indirect
-	github.com/luxfi/mdns v0.1.1 // indirect
-	github.com/luxfi/mlwe v0.3.0 // indirect
-	github.com/luxfi/mock v0.1.1 // indirect
-	github.com/luxfi/pq v1.1.0 // indirect
-	github.com/luxfi/sampler v1.1.0 // indirect
-	github.com/luxfi/utils v1.3.1 // indirect
-	github.com/luxfi/vm v1.3.12 // indirect
-	github.com/luxfi/zap v1.2.6 // indirect
-	github.com/luxfi/zapdb v1.10.6 // indirect
+	lux.network/age v1.6.1 // indirect
+	lux.network/atomic v1.1.1 // indirect
+	lux.network/cache v1.3.6 // indirect
+	lux.network/compress v0.1.4 // indirect
+	lux.network/concurrent v0.1.3 // indirect
+	lux.network/container v0.2.6 // indirect
+	lux.network/corona v0.10.7 // indirect
+	lux.network/crypto/ipa v1.2.5 // indirect
+	lux.network/geth v1.20.4 // indirect
+	lux.network/lens v0.2.4 // indirect
+	lux.network/math/big v0.1.1 // indirect
+	lux.network/mdns v0.2.2 // indirect
+	lux.network/mlwe v0.3.1 // indirect
+	lux.network/mock v0.2.1 // indirect
+	lux.network/pq v1.1.3 // indirect
+	lux.network/sampler v1.2.1 // indirect
+	lux.network/utils v1.3.4 // indirect
+	lux.network/vm v1.3.22 // indirect
+	lux.network/zap v1.2.12 // indirect
+	lux.network/zapdb v1.10.8 // indirect
 	github.com/mattn/go-colorable v0.1.15 // indirect
 	github.com/mattn/go-isatty v0.0.22 // indirect
 	github.com/miekg/dns v1.1.72 // indirect
@@ -160,7 +160,7 @@ exclude google.golang.org/genproto v0.0.0-20230410155749-daa745c078e1
 
 exclude google.golang.org/genproto/googleapis/rpc v0.0.0-20250908214217-97024824d090
 
-// luxfi/pulsar and luxfi/lens are now consumed via published tags
+// lux.network/pulsar and lux.network/lens are now consumed via published tags
 // (pulsar v0.1.5, lens v0.1.3). Local replace directives were removed
 // so CI can fetch modules from proxy.golang.org without sibling clones.
 // See CROSS-REPO-VERSION-PIN.md for the SHA → tag mapping at the

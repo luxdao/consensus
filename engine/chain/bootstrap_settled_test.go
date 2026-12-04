@@ -15,7 +15,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // TestBootstrap_ExecutesTheBandTheLedgerDecided strands a bootstrapping node in the

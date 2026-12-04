@@ -23,7 +23,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/luxfi/constants"
+	"lux.network/constants"
 )
 
 // TwoThirdsStakeFloor returns floor(2·total/3) — the threshold a supermajority

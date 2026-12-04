@@ -25,9 +25,9 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/luxfi/consensus/protocol/quasar"
-	"github.com/luxfi/crypto/threshold"
-	coronaThreshold "github.com/luxfi/threshold/protocols/corona"
+	"lux.network/consensus/protocol/quasar"
+	"lux.network/crypto/threshold"
+	coronaThreshold "lux.network/threshold/protocols/corona"
 )
 
 // benchDualKeys builds a (t,n) BLS+Corona threshold SignerConfig via a

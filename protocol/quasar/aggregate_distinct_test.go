@@ -15,7 +15,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/luxfi/crypto/bls"
+	"lux.network/crypto/bls"
 	"github.com/stretchr/testify/require"
 )
 

@@ -14,7 +14,7 @@
 package quasar
 
 import (
-	"github.com/luxfi/crypto/bls"
+	"lux.network/crypto/bls"
 )
 
 // ----------------------------------------------------------------------------

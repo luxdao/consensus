@@ -8,8 +8,8 @@ package appsender
 import (
 	"context"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
+	"lux.network/ids"
+	"lux.network/math/set"
 )
 
 // AppSender defines the interface for sending application-level messages

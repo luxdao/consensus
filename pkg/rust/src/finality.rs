@@ -4,7 +4,7 @@
 //! The finality standard, in Rust.
 //!
 //! Go is the network. This module is correct exactly insofar as it reproduces
-//! what `github.com/luxfi/consensus/engine/chain` produces, and `tests/
+//! what `lux.network/consensus/engine/chain` produces, and `tests/
 //! conformance.rs` holds it to that against `conformance/corpus.json` — the
 //! corpus generated from the Go definitions themselves.
 //!

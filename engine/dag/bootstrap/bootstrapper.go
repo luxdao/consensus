@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/luxfi/consensus/engine/dag/state"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/engine/dag/state"
+	"lux.network/ids"
 )
 
 // BootstrapableEngine is an engine that can be bootstrapped

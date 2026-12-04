@@ -9,7 +9,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/luxfi/consensus/config"
+	"lux.network/consensus/config"
 )
 
 // canonicalTxAuth returns a deeply non-zero TxAuthEnvelope fixture used
@@ -293,7 +293,7 @@ func strictPQProfile() *config.ChainSecurityProfile {
 
 // TestVerifyTxAuthEnvelope_HappyPath — a synthetic ML-DSA-65 wallet
 // signing under StrictPQ verifies cleanly. The signature itself is
-// stubbed (the actual ML-DSA verifier lives in luxfi/pulsar and is
+// stubbed (the actual ML-DSA verifier lives in lux.network/pulsar and is
 // injected by coreth at runtime).
 func TestVerifyTxAuthEnvelope_HappyPath(t *testing.T) {
 	pubkey := bytes.Repeat([]byte{0x77}, 1952) // ML-DSA-65 pubkey size

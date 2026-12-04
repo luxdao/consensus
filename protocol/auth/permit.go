@@ -7,7 +7,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/consensus/config"
+	"lux.network/consensus/config"
 )
 
 // permit.go — PQPermit: the PQ-native replacement for EIP-2612 ERC-20

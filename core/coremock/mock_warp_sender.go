@@ -8,9 +8,9 @@ import (
 	"context"
 	"sync"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/p2p"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/p2p"
 )
 
 // MockWarpSender is a mock implementation of p2p.Sender (warp.Sender)

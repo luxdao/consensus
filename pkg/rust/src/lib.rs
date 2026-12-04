@@ -77,7 +77,7 @@ pub mod pop;
 pub mod vote;
 
 // The ZAP transport frame the vote plane travels under — the same wire Go's
-// `luxfi/api/zap` writes and `luxcpp/zap` reads. Layer A only: nothing in it
+// `lux.network/api/zap` writes and `luxcpp/zap` reads. Layer A only: nothing in it
 // knows what a vote is.
 pub mod zap;
 

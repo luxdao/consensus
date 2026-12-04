@@ -4,7 +4,7 @@ set -euo pipefail
 echo "🔄 Consolidating top-level packages..."
 echo "======================================"
 
-MOD="github.com/luxfi/consensus"
+MOD="lux.network/consensus"
 
 # 1. Move test-related packages to test/
 echo "📦 Moving e2e/ → test/e2e/"

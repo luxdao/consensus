@@ -8,9 +8,9 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/consensus/engine/chain/block"
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/engine/chain/block"
+	"lux.network/database"
+	"lux.network/ids"
 )
 
 // summary is a served summary. Only ID and Bytes are read by the serving path; the

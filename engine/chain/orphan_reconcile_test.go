@@ -29,8 +29,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/consensus/engine/chain/block"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/engine/chain/block"
+	"lux.network/ids"
 )
 
 // errOrphan is the EVM "cannot orphan finalized block" refusal, verbatim in shape.

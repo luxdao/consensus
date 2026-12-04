@@ -53,7 +53,7 @@
 // encoding, then possession — and the caller enforces uniqueness after it.
 //
 // This package is the oracle: Rust and C++ reproduce these bytes, and
-// vectors/pop.json in luxfi/conformance freezes them.
+// vectors/pop.json in lux.network/conformance freezes them.
 package pop
 
 import (
@@ -61,8 +61,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/ids"
+	"lux.network/crypto/bls"
+	"lux.network/ids"
 )
 
 const (

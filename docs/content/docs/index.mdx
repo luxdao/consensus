@@ -38,7 +38,7 @@ exported as final.
 
 ## Three implementations, one rule
 
-`luxfi/node` (Go) runs mainnet, testnet and devnet — `chains/manager.go` builds
+`lux.network/node` (Go) runs mainnet, testnet and devnet — `chains/manager.go` builds
 `engine/chain` and injects a BLS vote verifier. The Rust and C++ implementations
 are correct exactly insofar as they reproduce what it produces, byte for byte.
 
@@ -52,7 +52,7 @@ where Go requires fifteen.
 ## Quick start
 
 ```bash
-go get github.com/luxfi/consensus@latest
+go get lux.network/consensus@latest
 ```
 
 The root package is the small block-and-vote surface. The protocol packages under
@@ -65,8 +65,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/luxfi/consensus"
-	"github.com/luxfi/ids"
+	"lux.network/consensus"
+	"lux.network/ids"
 )
 
 func main() {

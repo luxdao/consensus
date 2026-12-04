@@ -1,8 +1,8 @@
-// Package validatorsmock re-exports github.com/luxfi/validators/validatorsmock.
+// Package validatorsmock re-exports lux.network/validators/validatorsmock.
 package validatorsmock
 
 import (
-	"github.com/luxfi/validators/validatorsmock"
+	"lux.network/validators/validatorsmock"
 	"go.uber.org/mock/gomock"
 )
 

@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/consensus/types"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/types"
+	"lux.network/ids"
 )
 
 // Engine is the main consensus engine interface

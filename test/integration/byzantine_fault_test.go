@@ -26,10 +26,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/ai"
-	"github.com/luxfi/consensus/protocol/photon"
-	"github.com/luxfi/consensus/protocol/quasar"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/ai"
+	"lux.network/consensus/protocol/photon"
+	"lux.network/consensus/protocol/quasar"
+	"lux.network/ids"
 )
 
 // ByzantineNode represents a malicious node in the network

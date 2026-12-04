@@ -31,8 +31,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/consensus/engine/chain/block"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/engine/chain/block"
+	"lux.network/ids"
 )
 
 // ctxHonoringOrphanVM fails GetBlock with the context's error once the context is cancelled —

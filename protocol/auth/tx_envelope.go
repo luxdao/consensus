@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/luxfi/consensus/config"
+	"lux.network/consensus/config"
 )
 
 // tx_envelope.go — the canonical TxAuthEnvelope plus its signing-digest,
@@ -353,7 +353,7 @@ type AccountStateLookupFn func(accountID [48]byte, publicKeyRef [32]byte) (pubke
 // caller (typically coreth) injects a function that dispatches across
 // the scheme block:
 //
-//	ML-DSA-44 / 65 / 87  -> github.com/luxfi/pulsar mldsa.Verify
+//	ML-DSA-44 / 65 / 87  -> lux.network/pulsar mldsa.Verify
 //	SLH-DSA-128f / ...   -> golang.org/x/crypto/sphincs.Verify
 //	ECDSA legacy         -> rejected before this function fires when
 //	                        profile is strict-PQ; otherwise dispatches

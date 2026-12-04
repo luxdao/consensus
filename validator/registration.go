@@ -31,11 +31,11 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/luxfi/consensus/validator/pop"
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math"
-	"github.com/luxfi/validators"
+	"lux.network/consensus/validator/pop"
+	"lux.network/crypto/bls"
+	"lux.network/ids"
+	"lux.network/math"
+	"lux.network/validators"
 )
 
 var (

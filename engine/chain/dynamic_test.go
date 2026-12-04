@@ -15,10 +15,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/consensus/config"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 // dyn5 is the dynamic five-validator committee the node selects today: K=5/α=4

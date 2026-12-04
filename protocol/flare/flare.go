@@ -1,6 +1,6 @@
 package flare
 
-import "github.com/luxfi/consensus/core/dag"
+import "lux.network/consensus/core/dag"
 
 type Decision int
 

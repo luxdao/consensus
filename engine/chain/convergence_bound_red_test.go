@@ -20,7 +20,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // TestRedConvergence_SiblingStormBoundedAcrossScale drives the storm at increasing N and

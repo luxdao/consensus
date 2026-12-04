@@ -7,8 +7,8 @@ import (
 	"log"
 	"time"
 
-	enginecore "github.com/luxfi/consensus/engine"
-	"github.com/luxfi/ids"
+	enginecore "lux.network/consensus/engine"
+	"lux.network/ids"
 )
 
 // Example block for demonstration

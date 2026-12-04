@@ -4,9 +4,9 @@ package enginetest
 import (
 	"context"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/warp"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/warp"
 )
 
 // TestEngine provides a test implementation for consensus engines

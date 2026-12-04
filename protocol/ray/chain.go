@@ -3,7 +3,7 @@ package ray
 import (
 	"context"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // Chain defines a blockchain

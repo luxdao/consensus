@@ -55,7 +55,7 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 	"golang.org/x/crypto/sha3"
 )
 

@@ -9,11 +9,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/mldsa"
-	magnetar "github.com/luxfi/magnetar/ref/go/pkg/magnetar"
-	coronaThreshold "github.com/luxfi/threshold/protocols/corona"
-	"github.com/luxfi/threshold/protocols/pulsar"
+	"lux.network/crypto/bls"
+	"lux.network/crypto/mldsa"
+	magnetar "lux.network/magnetar/ref/go/pkg/magnetar"
+	coronaThreshold "lux.network/threshold/protocols/corona"
+	"lux.network/threshold/protocols/pulsar"
 )
 
 // TestQuasarCert_ComposesAllThreeSchemes is the gate test the audit

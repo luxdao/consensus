@@ -5,8 +5,8 @@ import (
 	"context"
 	"time"
 
-	consensustest "github.com/luxfi/consensus/test/helpers"
-	"github.com/luxfi/ids"
+	consensustest "lux.network/consensus/test/helpers"
+	"lux.network/ids"
 )
 
 // Block provides a full test implementation for blocks

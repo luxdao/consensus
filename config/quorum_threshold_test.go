@@ -13,7 +13,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/constants"
+	"lux.network/constants"
 )
 
 // TestTwoThirdsStakeFloor pins the single ⅔-floor definition the cert verifier

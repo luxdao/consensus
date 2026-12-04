@@ -7,8 +7,8 @@
 //
 // IMPORTANT: This is NOT the threshold signature implementation.
 // For real cryptographic threshold signatures (BLS + Corona), see:
-//   - quasar.go: Signer struct with github.com/luxfi/crypto/bls integration
-//   - epoch.go: Pulsar threshold signing via github.com/luxfi/corona/threshold (Corona-equivalent kernel)
+//   - quasar.go: Signer struct with lux.network/crypto/bls integration
+//   - epoch.go: Pulsar threshold signing via lux.network/corona/threshold (Corona-equivalent kernel)
 //
 // The BLS struct here handles DAG vertex ordering and event horizon
 // establishment, which operates independently of block finality signatures.
@@ -25,9 +25,9 @@ import (
 	"sort"
 	"sync"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/consensus/core/dag"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/config"
+	"lux.network/consensus/core/dag"
+	"lux.network/ids"
 	"golang.org/x/crypto/sha3"
 )
 
@@ -196,7 +196,7 @@ func (q *BLS) SetProfile(p *config.ChainSecurityProfile) {
 // "QUASAR_EVENT_HORIZON_BLS_MAC_V1".
 //
 // For full threshold BLS aggregate signatures, see quasar.go:
-//   - signer.AggregateSignatures (threshold aggregation via github.com/luxfi/crypto/bls)
+//   - signer.AggregateSignatures (threshold aggregation via lux.network/crypto/bls)
 //   - signer.VerifyAggregatedSignature (threshold verification)
 func (q *BLS) generateBLSAggregate(blockID ids.ID, votes map[string]int) []byte {
 	if len(q.blsKey) == 0 {
@@ -212,7 +212,7 @@ func (q *BLS) generateBLSAggregate(blockID ids.ID, votes map[string]int) []byte 
 //
 // For full Corona threshold signatures, see:
 //   - quasar.go: signer.CoronaRound1/Round2/Finalize (2-round protocol)
-//   - epoch.go: EpochManager.VerifySignatureForEpoch (via github.com/luxfi/corona/threshold)
+//   - epoch.go: EpochManager.VerifySignatureForEpoch (via lux.network/corona/threshold)
 func (q *BLS) generatePQCertificate(blockID ids.ID, votes map[string]int) []byte {
 	if len(q.pqKey) == 0 {
 		return []byte{}
@@ -375,8 +375,8 @@ func (q *BLS) GetLatestHorizon() *dag.EventHorizon[VertexID] {
 // bytes) — 96 bytes total at the canonical SHA3-384 width.
 //
 // For full threshold signatures with real BLS + Corona, see:
-//   - quasar.go: signer.AggregateSignatures (BLS threshold via github.com/luxfi/crypto/bls)
-//   - epoch.go: BundleSigner.SignBundle (Pulsar 2-round via github.com/luxfi/corona/threshold)
+//   - quasar.go: signer.AggregateSignatures (BLS threshold via lux.network/crypto/bls)
+//   - epoch.go: BundleSigner.SignBundle (Pulsar 2-round via lux.network/corona/threshold)
 func (q *BLS) createHorizonSignature(checkpoint VertexID, validators []string) []byte {
 	// Build message preimage under cSHAKE256 so the entire MAC chain
 	// stays in the SP 800-185 family.

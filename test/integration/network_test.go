@@ -10,11 +10,11 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/luxfi/consensus/core/choices"
-	consensustest "github.com/luxfi/consensus/test/helpers"
-	"github.com/luxfi/consensus/types/bag"
-	"github.com/luxfi/consensus/utils/set"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/core/choices"
+	consensustest "lux.network/consensus/test/helpers"
+	"lux.network/consensus/types/bag"
+	"lux.network/consensus/utils/set"
+	"lux.network/ids"
 	"github.com/stretchr/testify/require"
 )
 

@@ -16,7 +16,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // TestFrontierAlias_TrackedPeerEnvelope_Finalizes is the production topology.

@@ -12,7 +12,7 @@ Phase II (Finality):
 - β₂ finality threshold
 - Winner synthesis
 
-Reference: https://github.com/luxfi/consensus
+Reference: https://github.com/luxdao/consensus
 """
 
 import random

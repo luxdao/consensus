@@ -22,8 +22,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/consensus/protocol/quasar"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/protocol/quasar"
+	"lux.network/ids"
 )
 
 // TestDescentRefusesWhereItCannotServe walks the positions a node cannot answer

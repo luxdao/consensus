@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/types"
+	"lux.network/consensus/types"
 	"github.com/stretchr/testify/require"
 )
 

@@ -1,11 +1,11 @@
 // Copyright (C) 2019-2025, Lux Industries Inc. All rights reserved.
 // See the file LICENSE for licensing terms.
 
-// Package uptime re-exports github.com/luxfi/validators/uptime.
+// Package uptime re-exports lux.network/validators/uptime.
 package uptime
 
 import (
-	"github.com/luxfi/validators/uptime"
+	"lux.network/validators/uptime"
 )
 
 // LockedCalculator is an alias for uptime.LockedCalculator

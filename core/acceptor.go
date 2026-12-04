@@ -3,7 +3,7 @@ package core
 import (
 	"context"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // Acceptor interface for consensus acceptors

@@ -3,7 +3,7 @@
 package quasar
 
 import (
-	coronaThreshold "github.com/luxfi/threshold/protocols/corona"
+	coronaThreshold "lux.network/threshold/protocols/corona"
 )
 
 // coronaGobEncode serializes a Corona threshold signature via the

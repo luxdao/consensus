@@ -50,7 +50,7 @@ import (
 	"time"
 )
 
-// ZAP Wire Format (compatible with github.com/luxfi/zap)
+// ZAP Wire Format (compatible with lux.network/zap)
 const (
 	ZAPMagic   = 0x5041_5A00 // "ZAP\0" little-endian
 	ZAPVersion = 1

@@ -5,10 +5,10 @@ import (
 	"errors"
 	"time"
 
-	"github.com/luxfi/database/manager"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/p2p"
-	"github.com/luxfi/runtime"
+	"lux.network/database/manager"
+	"lux.network/ids"
+	"lux.network/p2p"
+	"lux.network/runtime"
 )
 
 var (

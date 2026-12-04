@@ -75,6 +75,6 @@ Native runners via `.hanzo/workflows` — `ci.yml` for the suite, lint and the C
 and Rust wrappers, `release.yml` for the cross-compiled `consensus` binaries.
 
 ```bash
-gh run list --repo luxfi/consensus --limit 5
-gh run view <run-id> --repo luxfi/consensus
+gh run list --repo lux.network/consensus --limit 5
+gh run view <run-id> --repo lux.network/consensus
 ```

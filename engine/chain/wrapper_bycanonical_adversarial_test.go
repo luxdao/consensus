@@ -9,7 +9,7 @@
 package chain
 
 import "testing"
-import "github.com/luxfi/ids"
+import "lux.network/ids"
 
 func mkBlock(id, parent ids.ID, height uint64, canonical, parentCanonical ids.ID, accepted bool) *Block {
 	return &Block{
