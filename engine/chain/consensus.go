@@ -574,21 +574,31 @@ func (c *ChainConsensus) K() int {
 }
 
 // SetStakeRejects makes a rejection stake-decided: the α reject count alone no longer marks a
-// block rejected or drops it from the build tips; MarkRejected does, once the engine has
-// judged the rejecting stake. Called once at construction.
+// block rejected or drops it from the build tips; SetRejected does, as the engine judges the
+// rejecting stake. Called once at construction.
 func (c *ChainConsensus) SetStakeRejects(on bool) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.stakeRejects = on
 }
 
-// MarkRejected rejects a tracked block and drops it from the build tips.
-func (c *ChainConsensus) MarkRejected(blockID ids.ID) {
+// SetRejected applies the engine's stake judgement to a tracked block: true rejects it and drops
+// it from the build tips; false lifts a rejection and restores the tip when no child extends it.
+// A committed block is never touched.
+func (c *ChainConsensus) SetRejected(blockID ids.ID, rejected bool) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if b, ok := c.blocks[blockID]; ok && !b.committed {
-		b.rejected = true
+	b, ok := c.blocks[blockID]
+	if !ok || b.committed || b.rejected == rejected {
+		return
+	}
+	b.rejected = rejected
+	if rejected {
 		delete(c.tips, blockID)
+		return
+	}
+	if len(c.ancestry().Children(blockID)) == 0 {
+		c.tips[blockID] = true
 	}
 }
 

@@ -43,14 +43,14 @@ func newShrinkRig(t *testing.T, live int, counts map[uint64]int) *shrinkRig {
 	})
 }
 
-func newRig(t *testing.T, live int, mk func(*testValidatorSet, *int32) StakeSource) *shrinkRig {
+func newRig(t *testing.T, live int, mk func(*testValidatorSet, *int32) StakeSource, extra ...Option) *shrinkRig {
 	t.Helper()
 	vs := newTestValidatorSet(5)
 	calls := new(int32)
 	src := mk(vs, calls)
-	e := NewWithConfig(Config{Params: params5()},
+	e := NewWithConfig(Config{Params: params5()}, append([]Option{
 		WithQuorumCert(ids.GenerateTestID(), vs.nodeID(0), vs, &recordingGossiper{}, vs.signerFor(0)),
-		WithStakeWeighting(src))
+		WithStakeWeighting(src)}, extra...)...)
 	e.presetK = 21
 	e.liveValidatorCount = func() int { return live }
 	tip := ids.GenerateTestID()
@@ -374,7 +374,7 @@ func TestFlaggedRejectStillNeedsStake(t *testing.T) {
 	r := lightRig(t, 1000)
 	blk, id := r.track(0, 2)
 	r.rejectVote(0, id)
-	r.e.consensus.MarkRejected(id)
+	r.e.consensus.SetRejected(id, true)
 	r.e.processPendingBlocks()
 	if blk.RejectCalled() != 0 || !r.pending(id) {
 		t.Fatalf("a flagged reject committed without stake (Reject=%d)", blk.RejectCalled())
@@ -393,18 +393,6 @@ func TestRejectStakeExcludesSignersOfBothSides(t *testing.T) {
 	p.acceptVoters = map[ids.NodeID]struct{}{v: {}}
 	if r.e.rejectFinalLocked(p) {
 		t.Fatal("a signer on both sides counted toward the rejecting stake")
-	}
-}
-
-// The detector flags the opposite decision on the same block as equivocation.
-func TestSlashingFlagsAcceptThenRejectOnOneBlock(t *testing.T) {
-	d := slashing.NewDetector(64, 0.5)
-	v, b := ids.GenerateTestNodeID(), ids.GenerateTestID()
-	if d.CheckVote(v, 7, b, true) != nil || d.CheckVote(v, 7, b, true) != nil {
-		t.Fatal("a repeated identical vote is not evidence")
-	}
-	if d.CheckVote(v, 7, b, false) == nil {
-		t.Fatal("accept then reject on one block must be evidence")
 	}
 }
 
@@ -488,5 +476,71 @@ func TestDifferentVerifiedVotesConvergeOnNewestEpoch(t *testing.T) {
 	k2, b := r2.committee()
 	if k1 != k2 || a != b {
 		t.Fatalf("no convergence on the newest verified epoch: %d/%d vs %d/%d", k1, a, k2, b)
+	}
+}
+
+// A stake-final rejection is reversible: when a rejecter also accepts, its stake stops counting,
+// the flag lifts and the block is a build tip again.
+func TestStakeRejectLiftsWhenRejecterAlsoAccepts(t *testing.T) {
+	r := lightRig(t, 1000)
+	blk, id := r.track(0, 2)
+	for _, i := range []int{4, 0, 1, 2} {
+		r.rejectVote(i, id)
+	}
+	if !r.e.consensus.IsRejected(id) || r.isTip(id) {
+		t.Fatal("precondition: stake-final reject must flag the block and drop its tip")
+	}
+	r.vote(4, id)
+	if r.e.consensus.IsRejected(id) || !r.isTip(id) {
+		t.Fatalf("rejection not lifted: rejected=%v tip=%v", r.e.consensus.IsRejected(id), r.isTip(id))
+	}
+	r.e.processPendingBlocks()
+	if blk.RejectCalled() != 0 || !r.pending(id) {
+		t.Fatalf("block rejected after the rejection lifted (Reject=%d)", blk.RejectCalled())
+	}
+}
+
+// Reject is final by stake even when the vote count is below alpha.
+func TestStakeRejectNeedsNoAlphaCount(t *testing.T) {
+	r := lightRig(t, 1000)
+	blk, id := r.track(0, 2)
+	r.rejectVote(4, id)
+	r.e.processPendingBlocks()
+	if blk.RejectCalled() != 1 {
+		t.Fatalf("1000/1004 rejecting stake did not reject (Reject=%d)", blk.RejectCalled())
+	}
+}
+
+// Through handleVote, a heavy signer that both accepts and rejects adds nothing to the reject.
+func TestBothSidesSignerDoesNotRejectThroughHandleVote(t *testing.T) {
+	r := lightRig(t, 1000)
+	blk, id := r.track(0, 2)
+	r.vote(4, id)
+	for _, i := range []int{4, 0, 1, 2} {
+		r.rejectVote(i, id)
+	}
+	r.e.processPendingBlocks()
+	if blk.RejectCalled() != 0 || r.e.consensus.IsRejected(id) || !r.isTip(id) {
+		t.Fatalf("both-sides signer rejected the block (Reject=%d)", blk.RejectCalled())
+	}
+}
+
+// Equivocation is judged only on verified votes: forged opposite votes leave no slash record,
+// while a verified accept then reject does.
+func TestDetectorSeesOnlyVerifiedVotes(t *testing.T) {
+	db := slashing.NewDB(time.Hour)
+	r := newRig(t, 5, func(vs *testValidatorSet, _ *int32) StakeSource { return vs },
+		WithSlashing(slashing.NewDetector(64, 0.5), db))
+	_, id := r.track(0, 2)
+	v := r.vs.nodeID(1)
+	r.e.handleVote(Vote{BlockID: id, NodeID: v, Accept: true, Signature: []byte("forged")})
+	r.e.handleVote(Vote{BlockID: id, NodeID: v, Accept: false, Signature: []byte("forged")})
+	if db.GetRecord(v) != nil {
+		t.Fatal("forged votes produced slash evidence")
+	}
+	r.vote(2, id)
+	r.rejectVote(2, id)
+	if db.GetRecord(r.vs.nodeID(2)) == nil {
+		t.Fatal("a verified accept then reject was not recorded as equivocation")
 	}
 }

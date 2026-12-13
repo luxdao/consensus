@@ -2345,21 +2345,11 @@ func (t *Transitive) handleVote(vote Vote) {
 		height = pending.ConsensusBlock.height
 	}
 
-	// Equivocation + jail checks before counting the vote.
-	// Detector and DB use their own locks; safe to call under t.mu
-	// since there is no lock ordering conflict (t.mu -> detector.mu is one direction only).
-	if detector != nil {
-		if ev := detector.CheckVote(vote.NodeID, height, vote.BlockID, vote.Accept); ev != nil {
-			if sdb != nil {
-				sdb.RecordEvidence(*ev)
-			}
-			t.mu.Unlock()
-			return
-		}
-		if sdb != nil && sdb.IsJailed(vote.NodeID) {
-			t.mu.Unlock()
-			return
-		}
+	// A jailed validator's votes are not counted. The detector and DB use their own locks; safe
+	// under t.mu (t.mu -> detector.mu is one direction only).
+	if sdb != nil && sdb.IsJailed(vote.NodeID) {
+		t.mu.Unlock()
+		return
 	}
 
 	// AUTHENTICATE THE VOTE (multi-validator). A vote is counted toward the
@@ -2391,6 +2381,21 @@ func (t *Transitive) handleVote(vote Vote) {
 			// position/decision. Drop it — count nothing.
 			t.mu.Unlock()
 			return
+		}
+		// Equivocation is judged only on a vote whose signature verified, keyed on the
+		// canonical block so two wrappers of one inner block are one decision.
+		if detector != nil {
+			canonical := vote.BlockID
+			if pending.ConsensusBlock != nil {
+				canonical = pending.ConsensusBlock.canonicalRep()
+			}
+			if ev := detector.CheckVote(vote.NodeID, height, canonical, vote.Accept); ev != nil {
+				if sdb != nil {
+					sdb.RecordEvidence(*ev)
+				}
+				t.mu.Unlock()
+				return
+			}
 		}
 	}
 
@@ -2425,15 +2430,16 @@ func (t *Transitive) handleVote(vote Vote) {
 			pending.rejectVoters[vote.NodeID] = struct{}{}
 			pending.RejectCount++
 		}
-		stakeReject = t.stakeSource != nil && pending.RejectCount >= t.consensus.Alpha() && t.rejectFinalLocked(pending)
 	}
+	// The stake judgement is re-made on every verified vote, so a later accept can lift it.
+	stakeReject = t.stakeSource != nil && pending.RejectCount > 0 && t.rejectFinalLocked(pending)
 	t.mu.Unlock()
 
 	if err := t.consensus.ProcessVote(ctx, vote.BlockID, vote.NodeID, accept); err != nil {
 		return
 	}
-	if stakeReject {
-		t.consensus.MarkRejected(vote.BlockID)
+	if t.stakeSource != nil {
+		t.consensus.SetRejected(vote.BlockID, stakeReject)
 	}
 	_ = t.consensus.Poll(ctx, map[ids.ID]int{vote.BlockID: voteCount})
 

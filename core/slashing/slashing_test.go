@@ -588,3 +588,14 @@ func TestCheckVote_ForgedEvidence_WrongValidator(t *testing.T) {
 		t.Fatal("re-submitting same vote must not produce evidence")
 	}
 }
+
+func TestCheckVoteOppositeDecisionOnSameBlockIsEvidence(t *testing.T) {
+	d := NewDetector(64, 0.5)
+	v, b := ids.GenerateTestNodeID(), ids.GenerateTestID()
+	if d.CheckVote(v, 7, b, true) != nil || d.CheckVote(v, 7, b, true) != nil {
+		t.Fatal("a repeated identical vote is not evidence")
+	}
+	if ev := d.CheckVote(v, 7, b, false); ev == nil || ev.Type != DoubleVote {
+		t.Fatalf("accept then reject on one block must be DoubleVote evidence, got %v", ev)
+	}
+}
