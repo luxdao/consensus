@@ -1,0 +1,25 @@
+# Runs on the git-runner fleet (dgx host runner, linux-arm64, Go installed).
+# GitHub resolves only .github/workflows, so this is inert there.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: [linux-arm64]
+    timeout-minutes: 45
+    env:
+      GOWORK: "off"
+    steps:
+      - uses: actions/checkout@v6
+      - name: Go cache shard
+        run: |
+          shard="$RUNNER_TEMP/gocache/consensus-${GITHUB_RUN_ID}"
+          mkdir -p "$shard"
+          echo "GOCACHE=$shard" >> "$GITHUB_ENV"
+      - name: Test
+        run: go test ./...
+      - name: Race
+        run: go test -race ./engine/...
