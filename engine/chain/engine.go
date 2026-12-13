@@ -2046,7 +2046,9 @@ func (t *Transitive) claimCatchupLocked(missingID ids.ID) bool {
 		delete(t.catchupRequested, missingID)
 		return false
 	}
-	if _, ok := t.consensus.GetBlock(missingID); ok {
+	// A block this node rejected is tracked by consensus yet has no object to finalize: it is
+	// still missing, and is fetched fresh.
+	if _, ok := t.consensus.GetBlock(missingID); ok && !t.consensus.EverRejected(missingID) {
 		delete(t.catchupRequested, missingID)
 		return false
 	}
@@ -3977,11 +3979,25 @@ func (t *Transitive) acceptWithCertCore(ctx context.Context, blockID ids.ID, cer
 	if exists && !decided {
 		claimed = append(claimed, pending)
 		for _, anc := range t.consensus.PathToFinalized(blockID) {
-			if t.consensus.RejectCommitted(anc) {
+			ap, ok := t.pendingBlocks[anc]
+			undecided := ok && !ap.Decided
+			rejected := t.consensus.RejectCommitted(anc)
+			if rejected || (!undecided && t.consensus.EverRejected(anc)) {
+				// This node rejected the ancestor and holds no object it can Accept: folding it
+				// would finalize a block the VM never applied. The verified descendant cert
+				// finalizes the ancestor's whole chain, so it lifts the reject; the ancestor is
+				// then fetched fresh and the cert is re-applied.
+				if rejected {
+					if _, h, _, _ := t.consensus.RejectedInfo(anc); t.consensus.ClearReject(anc) {
+						atomic.AddUint64(&t.rejectOverrides, 1)
+						t.log.Warn("verified descendant certificate overrides a committed local reject",
+							log.Stringer("blockID", anc), log.Uint64("height", h), log.Stringer("descendant", blockID))
+					}
+				}
 				t.mu.Unlock()
 				return &AncestorNotTracked{Missing: anc, Target: blockID}
 			}
-			if ap, ok := t.pendingBlocks[anc]; ok && !ap.Decided {
+			if undecided {
 				claimed = append(claimed, ap)
 			}
 		}
