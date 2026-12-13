@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/luxfi/consensus/config"
@@ -608,8 +609,10 @@ type Transitive struct {
 	blocksBuilt    uint64
 	blocksAccepted uint64
 	blocksRejected uint64
-	votesSent      uint64
-	votesReceived  uint64
+	// rejectOverrides counts committed rejects a verified ⅔ certificate overrode.
+	rejectOverrides uint64
+	votesSent       uint64
+	votesReceived   uint64
 	// votesDroppedAtCertFreeze counts SIGNED accept votes that reached certVotes after the cert
 	// had already frozen and were then discarded with the PendingBlock. Each is a lost
 	// attestation, and a lost ⅔-th vote costs that height its export permanently. Read it to
@@ -1516,6 +1519,7 @@ func (t *Transitive) Stats() map[string]interface{} {
 	stats["blocks_built"] = t.blocksBuilt
 	stats["blocks_accepted"] = t.blocksAccepted
 	stats["blocks_rejected"] = t.blocksRejected
+	stats["reject_overrides"] = atomic.LoadUint64(&t.rejectOverrides)
 	stats["votes_sent"] = t.votesSent
 	stats["votes_received"] = t.votesReceived
 	// Non-zero means signed accept votes are arriving after the cert freezes and dying with the
@@ -2168,11 +2172,6 @@ func (t *Transitive) processPendingBlocks() {
 	// IsAccepted here cannot finalize: TryAccept refuses it (ErrNoVerifiedQC) and
 	// the block stays pending. Rejections carry no stake-safety concern (a block is
 	// dropped, not finalized) and are committed inline.
-	type blockAction struct {
-		blockID ids.ID
-		vmBlock block.Block
-		accept  bool
-	}
 	var actions []blockAction
 	for _, c := range candidates {
 		if t.consensus.IsRejected(c.blockID) {
@@ -2205,14 +2204,28 @@ func (t *Transitive) processPendingBlocks() {
 		return
 	}
 
-	// Phase 4: commit the rejections (no cert required — a reject finalizes
-	// nothing). Mirror the previous found/double-decide guard so a block already
-	// decided by another trigger is not Reject'd twice.
+	t.commitRejects(rejected)
+}
+
+// blockAction is a pending block classified for accept or reject.
+type blockAction struct {
+	blockID ids.ID
+	vmBlock block.Block
+	accept  bool
+}
+
+// commitRejects commits rejections (no cert required: a reject finalizes nothing). A block the
+// consensus layer no longer holds rejected was lifted since it was classified and is skipped, and
+// a block already decided by another trigger is not Reject'd twice.
+func (t *Transitive) commitRejects(rejected []blockAction) {
 	t.mu.Lock()
 	ctx := t.ctx
 	found := make([]bool, len(rejected))
 	for i, action := range rejected {
 		pending, exists := t.pendingBlocks[action.blockID]
+		if exists && !t.consensus.RejectCommitted(action.blockID) && !t.consensus.IsRejected(action.blockID) {
+			continue // lifted since it was classified (count mode re-judges nowhere else)
+		}
 		if exists && t.consensus.RejectCommitted(action.blockID) {
 			// Already Reject'd once; a re-tracked copy is dropped, never Reject'd again.
 			t.dropPendingBlockLocked(action.blockID)
@@ -2286,8 +2299,8 @@ func (t *Transitive) voteHandlerWithCtx(ctx context.Context) {
 }
 
 func (t *Transitive) handleVote(vote Vote) {
-	// Collect state under t.mu, release before calling consensus methods
-	// to avoid nested lock (t.mu -> c.mu) deadlock.
+	// Collect state under t.mu. The lock order is t.mu then c.mu, never the reverse; the tally
+	// below is applied to consensus after t.mu is released so the vote path holds one at a time.
 	t.mu.Lock()
 	t.votesReceived++
 	pending, exists := t.pendingBlocks[vote.BlockID]
@@ -3950,9 +3963,12 @@ func (t *Transitive) acceptWithCertCore(ctx context.Context, blockID ids.ID, cer
 		quasarEpoch = t.epochHeightLocked(pending)
 	}
 	t.mu.RUnlock()
-	// A block whose Reject was committed is never accepted, whatever certificate names it:
-	// the VM has already been told it is rejected.
-	if !exists || decided || t.consensus.RejectCommitted(blockID) {
+	// The certificate is verified (VerifiedQuorumCert), so a ⅔ finality proof for a block this
+	// node rejected locally overrides the local reject.
+	if pos := cert.Cert().Position; pos.BlockID == blockID && t.consensus.RejectCommitted(blockID) {
+		t.overrideCommittedReject(blockID, pos.Height)
+	}
+	if !exists || decided {
 		return nil
 	}
 
@@ -5160,6 +5176,19 @@ func newConsensusBlock(blk block.Block) *Block {
 	}
 	setCanonicalFromVM(cb, blk)
 	return cb
+}
+
+// overrideCommittedReject lets a verified ⅔ certificate undo this node's own committed
+// reject: the network finalized the block, and a node that kept its local reject would never
+// follow it. Finality still goes through the usual gates; this only lets the block be tracked
+// and finalized again. The VM was told Reject earlier, so Accept follows Reject for it once.
+func (t *Transitive) overrideCommittedReject(blockID ids.ID, height uint64) {
+	if !t.consensus.ClearReject(blockID) {
+		return
+	}
+	atomic.AddUint64(&t.rejectOverrides, 1)
+	t.log.Warn("verified certificate overrides a committed local reject",
+		log.Stringer("blockID", blockID), log.Uint64("height", height))
 }
 
 // proposerOf names the validator whose window blk was proposed in, as a proposervm

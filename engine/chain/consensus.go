@@ -634,6 +634,23 @@ func (c *ChainConsensus) CommitReject(blockID ids.ID) {
 	delete(c.tips, blockID)
 }
 
+// ClearReject withdraws a committed rejection so the block can be tracked and finalized again.
+// The caller holds a verified ⅔ certificate for the block. It reports whether one was cleared.
+func (c *ChainConsensus) ClearReject(blockID ids.ID) bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	b, ok := c.blocks[blockID]
+	if !ok || !b.rejectFinal {
+		return false
+	}
+	b.rejected, b.rejectFinal = false, false
+	b.rejectVoters = nil
+	if len(c.ancestry().Children(blockID)) == 0 {
+		c.tips[blockID] = true
+	}
+	return true
+}
+
 // RejectCommitted reports whether the block's rejection was committed by CommitReject.
 func (c *ChainConsensus) RejectCommitted(blockID ids.ID) bool {
 	c.mu.RLock()

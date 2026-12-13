@@ -655,7 +655,7 @@ func (rt *Runtime) AcceptCatchupBlock(ctx context.Context, blockBytes, certBytes
 					return classifyVerifyFailure(blk, err)
 				}
 			}
-			rt.trackVerifiedForCatchup(ctx, blk)
+			rt.trackVerifiedForCatchup(ctx, blk, certBytes)
 			// The cert riding with a block ABOVE our next height is deliberately NOT
 			// offered here. Contiguity is a safety property, not an optimisation: a
 			// valid cert does not license finalizing a height we have not reached, and
@@ -691,7 +691,7 @@ func (rt *Runtime) AcceptCatchupBlock(ctx context.Context, blockBytes, certBytes
 
 	// Track the verified block (no vote — see trackVerifiedForCatchup) so the
 	// verified-cert finalizer can find it in pendingBlocks.
-	rt.trackVerifiedForCatchup(ctx, blk)
+	rt.trackVerifiedForCatchup(ctx, blk, certBytes)
 
 	// Finalize through the SOLE audited cert path. It independently decodes and
 	// verifies the cert (α-floor + height gate + VerifyWeighted) and commits via the
@@ -712,10 +712,17 @@ func (rt *Runtime) AcceptCatchupBlock(ctx context.Context, blockBytes, certBytes
 //
 // The caller (AcceptCatchupBlock) has already parsed+verified blk and confirmed its
 // height is above the finalized tip.
-func (rt *Runtime) trackVerifiedForCatchup(ctx context.Context, blk block.Block) {
+func (rt *Runtime) trackVerifiedForCatchup(ctx context.Context, blk block.Block, certBytes []byte) {
 	blockID := blk.ID()
+	// A block this node rejected is tracked again only when the certificate riding with it
+	// verifies: the same predicate (verifyCert) that gates finality.
 	if rt.Transitive.consensus.RejectCommitted(blockID) {
-		return // already Reject'd: never re-tracked, so a cert for it finalizes nothing
+		cert, err := UnmarshalQuorumCert(certBytes)
+		if err != nil || cert.Position.BlockID != blockID ||
+			rt.Transitive.verifyCert(cert, pChainHeightOf(blk)) != nil {
+			return
+		}
+		rt.Transitive.overrideCommittedReject(blockID, cert.Position.Height)
 	}
 	consensusBlock := &Block{
 		id:           blockID,

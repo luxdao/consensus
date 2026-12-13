@@ -210,15 +210,16 @@ func TestCatchupSkipsCommittedReject(t *testing.T) {
 	}
 	r.e.processPendingBlocks()
 	rt := &Runtime{Transitive: r.e}
-	rt.trackVerifiedForCatchup(context.Background(), blk)
+	rt.trackVerifiedForCatchup(context.Background(), blk, nil)
 	if r.pending(id) {
 		t.Fatal("catch-up re-tracked a committed-rejected block")
 	}
 }
 
-// A valid cert naming a committed-rejected block finalizes nothing: VM.Accept never follows
-// VM.Reject.
-func TestCertForCommittedRejectIsNotApplied(t *testing.T) {
+// certRig is a verifier chain with the detector off, for driving certs through the live and
+// catch-up lanes.
+func certRig(t *testing.T) (*Runtime, *testValidatorSet, ids.ID) {
+	t.Helper()
 	vs := newTestValidatorSet(5)
 	chainID := ids.GenerateTestID()
 	follower := NewWithConfig(Config{Params: params5()},
@@ -227,15 +228,178 @@ func TestCertForCommittedRejectIsNotApplied(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = follower.Stop(context.Background()) })
-	rt := &Runtime{Transitive: follower, config: NetworkConfig{ChainID: chainID, Logger: log.Noop()}}
+	return &Runtime{Transitive: follower, config: NetworkConfig{ChainID: chainID, Logger: log.Noop()}}, vs, chainID
+}
+
+func overrides(rt *Runtime) uint64 {
+	return rt.Transitive.Stats()["reject_overrides"].(uint64)
+}
+
+// Live lane: a verified ⅔ cert overrides the node's own committed reject; the block is accepted
+// once and finalizes. A sub-quorum cert never overrides.
+func TestVerifiedCertOverridesCommittedRejectLive(t *testing.T) {
+	rt, vs, chainID := certRig(t)
+	e := rt.Transitive
 	inner, outer := ids.GenerateTestID(), ids.GenerateTestID()
 	blk := trackEnvelope(rt, outer, ids.Empty, inner, ids.Empty, 1, 0)
-	follower.consensus.CommitReject(outer)
-	rt.HandleIncomingCert(canonicalCert(t, vs, chainID, outer, ids.Empty, inner, ids.Empty, 1, 0, 4))
-	if blk.AcceptCalled() != 0 {
-		t.Fatalf("VM.Accept ran on a rejected block (%d)", blk.AcceptCalled())
+	e.consensus.CommitReject(outer)
+
+	if rt.HandleIncomingCert(canonicalCert(t, vs, chainID, outer, ids.Empty, inner, ids.Empty, 1, 0, 2)) {
+		t.Fatal("a sub-quorum cert finalized")
 	}
-	if _, ok := follower.consensus.FinalizedBlockAtHeight(1); ok {
-		t.Fatal("a rejected block finalized")
+	if !e.consensus.RejectCommitted(outer) || overrides(rt) != 0 || blk.AcceptCalled() != 0 {
+		t.Fatalf("a sub-quorum cert overrode (committed=%v overrides=%d accept=%d)",
+			e.consensus.RejectCommitted(outer), overrides(rt), blk.AcceptCalled())
+	}
+
+	if !rt.HandleIncomingCert(canonicalCert(t, vs, chainID, outer, ids.Empty, inner, ids.Empty, 1, 0, 4)) {
+		t.Fatal("a verified cert did not finalize the locally rejected block")
+	}
+	rt.HandleIncomingCert(canonicalCert(t, vs, chainID, outer, ids.Empty, inner, ids.Empty, 1, 0, 4))
+	if blk.AcceptCalled() != 1 || blk.RejectCalled() != 0 || overrides(rt) != 1 {
+		t.Fatalf("accept=%d reject=%d overrides=%d, want 1/0/1", blk.AcceptCalled(), blk.RejectCalled(), overrides(rt))
+	}
+	if got, ok := e.consensus.FinalizedBlockAtHeight(1); !ok || got != inner {
+		t.Fatalf("height 1 finalized to (%s,%v), want %s", got, ok, inner)
+	}
+}
+
+// A committed-rejected block is seen until a verified cert for it arrives; after the override its
+// re-gossiped bytes are tracked again.
+func TestSeenFollowsRejectOverride(t *testing.T) {
+	rt, vs, chainID := certRig(t)
+	e := rt.Transitive
+	inner, outer := ids.GenerateTestID(), ids.GenerateTestID()
+	trackEnvelope(rt, outer, ids.Empty, inner, ids.Empty, 1, 0)
+	e.consensus.CommitReject(outer)
+	e.mu.Lock()
+	delete(e.pendingBlocks, outer)
+	e.mu.Unlock()
+	if !e.seen(outer) {
+		t.Fatal("a committed-rejected block must be seen")
+	}
+	rt.HandleIncomingCert(canonicalCert(t, vs, chainID, outer, ids.Empty, inner, ids.Empty, 1, 0, 4))
+	if e.seen(outer) || overrides(rt) != 1 {
+		t.Fatalf("after a verified cert: seen=%v overrides=%d", e.seen(outer), overrides(rt))
+	}
+}
+
+// Catch-up lane: the block is tracked again only with a verifying cert, then finalizes once.
+func TestVerifiedCertOverridesCommittedRejectCatchup(t *testing.T) {
+	rt, vs, chainID := certRig(t)
+	e := rt.Transitive
+	id := ids.GenerateTestID()
+	blk := &verifyOnceBlock{id: id, height: 1, timestamp: time.Now(), bytes: id[:]}
+	cb := &Block{id: id, height: 1}
+	_ = e.consensus.AddBlock(context.Background(), cb)
+	e.consensus.CommitReject(id)
+
+	bad := canonicalCert(t, vs, chainID, id, ids.Empty, id, ids.Empty, 1, 0, 2)
+	rt.trackVerifiedForCatchup(context.Background(), blk, bad)
+	e.mu.RLock()
+	_, tracked := e.pendingBlocks[id]
+	e.mu.RUnlock()
+	if tracked || !e.consensus.RejectCommitted(id) || overrides(rt) != 0 {
+		t.Fatalf("an unverified cert re-tracked the block (tracked=%v overrides=%d)", tracked, overrides(rt))
+	}
+
+	good := canonicalCert(t, vs, chainID, id, ids.Empty, id, ids.Empty, 1, 0, 4)
+	rt.trackVerifiedForCatchup(context.Background(), blk, good)
+	if !rt.HandleIncomingCert(good) {
+		t.Fatal("the verified cert did not finalize the re-tracked block")
+	}
+	if blk.AcceptCalled() != 1 || blk.RejectCalled() != 0 || overrides(rt) != 1 {
+		t.Fatalf("accept=%d reject=%d overrides=%d, want 1/0/1", blk.AcceptCalled(), blk.RejectCalled(), overrides(rt))
+	}
+}
+
+// Count mode: an accept that lifts a reject between classification and commit is not lost.
+func TestCountModeLiftBeforeCommitSkipsReject(t *testing.T) {
+	r := countSlashRig(t)
+	blk, id := r.track(0, 2)
+	for _, i := range []int{3, 0, 1, 2} {
+		r.rejectVote(i, id)
+	}
+	if !r.e.consensus.IsRejected(id) {
+		t.Fatal("precondition: α rejects must reject")
+	}
+	actions := []blockAction{{blockID: id, vmBlock: blk}} // classified rejected
+	r.vote(3, id)                                         // the equivocator's accept lifts it
+	r.e.commitRejects(actions)
+	if blk.RejectCalled() != 0 || !r.pending(id) || r.e.consensus.RejectCommitted(id) {
+		t.Fatalf("a lifted reject was committed (Reject=%d pending=%v)", blk.RejectCalled(), r.pending(id))
+	}
+}
+
+// With α+1 rejects, withdrawing one leaves α: the block stays rejected.
+func TestUnvoteRejectAlphaBoundary(t *testing.T) {
+	c := NewChainConsensus(5, 4, 2)
+	b := &Block{id: ids.GenerateTestID(), height: 1}
+	_ = c.AddBlock(context.Background(), b)
+	voters := make([]ids.NodeID, 5)
+	for i := range voters {
+		voters[i] = ids.GenerateTestNodeID()
+		_ = c.ProcessVote(context.Background(), b.id, voters[i], false)
+	}
+	c.UnvoteReject(b.id, voters[0])
+	if !c.IsRejected(b.id) {
+		t.Fatal("α rejects remain, the block must stay rejected")
+	}
+	c.UnvoteReject(b.id, voters[1])
+	if c.IsRejected(b.id) {
+		t.Fatal("below α the count-mode reject must lift")
+	}
+}
+
+// UnvoteReject never lifts a committed reject, a stake-decided reject or a committed block.
+func TestUnvoteRejectLeavesDecidedRejects(t *testing.T) {
+	voter := ids.GenerateTestNodeID()
+	mk := func(c *ChainConsensus) *Block {
+		b := &Block{id: ids.GenerateTestID(), height: 1}
+		_ = c.AddBlock(context.Background(), b)
+		_ = c.ProcessVote(context.Background(), b.id, voter, false)
+		return b
+	}
+	c := NewChainConsensus(5, 4, 2)
+	b := mk(c)
+	b.rejected = true
+	c.CommitReject(b.id)
+	c.UnvoteReject(b.id, voter)
+	if !c.IsRejected(b.id) {
+		t.Fatal("a committed reject was lifted")
+	}
+	c = NewChainConsensus(5, 4, 2)
+	c.SetStakeRejects(true)
+	b = mk(c)
+	c.SetRejected(b.id, true)
+	c.UnvoteReject(b.id, voter)
+	if !c.IsRejected(b.id) {
+		t.Fatal("a stake-decided reject was lifted by the count path")
+	}
+	c = NewChainConsensus(5, 4, 2)
+	b = mk(c)
+	b.rejected, b.committed = true, true
+	c.UnvoteReject(b.id, voter)
+	if !b.rejected {
+		t.Fatal("a ledger-committed block was touched")
+	}
+}
+
+// The finalizer itself honors a verified certificate assembled from live votes: a block this node
+// rejected locally finalizes once ⅔ of signers accept it.
+func TestAssembledCertOverridesCommittedReject(t *testing.T) {
+	rt, vs, _ := certRig(t)
+	e := rt.Transitive
+	inner, outer := ids.GenerateTestID(), ids.GenerateTestID()
+	blk := trackEnvelope(rt, outer, ids.Empty, inner, ids.Empty, 1, 0)
+	e.consensus.CommitReject(outer)
+	e.mu.RLock()
+	pos := e.blockPositionLockedForTest(e.pendingBlocks[outer], outer)
+	e.mu.RUnlock()
+	for i := 0; i < 4; i++ {
+		e.handleVote(vs.signedVote(i, pos))
+	}
+	if blk.AcceptCalled() != 1 || overrides(rt) != 1 {
+		t.Fatalf("accept=%d overrides=%d, want 1/1", blk.AcceptCalled(), overrides(rt))
 	}
 }
