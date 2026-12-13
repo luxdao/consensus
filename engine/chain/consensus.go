@@ -584,12 +584,12 @@ func (c *ChainConsensus) SetStakeRejects(on bool) {
 
 // SetRejected applies the engine's stake judgement to a tracked block: true rejects it and drops
 // it from the build tips; false lifts a rejection and restores the tip when no child extends it.
-// A committed block is never touched.
+// A committed block, and a rejection already committed by CommitReject, is never touched.
 func (c *ChainConsensus) SetRejected(blockID ids.ID, rejected bool) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	b, ok := c.blocks[blockID]
-	if !ok || b.committed || b.rejected == rejected {
+	if !ok || b.committed || b.rejectFinal || b.rejected == rejected {
 		return
 	}
 	b.rejected = rejected
@@ -600,6 +600,27 @@ func (c *ChainConsensus) SetRejected(blockID ids.ID, rejected bool) {
 	if len(c.ancestry().Children(blockID)) == 0 {
 		c.tips[blockID] = true
 	}
+}
+
+// CommitReject makes a rejection permanent: the engine has called VM.Reject and dropped the
+// block, so no later vote or re-gossip of its bytes can lift it.
+func (c *ChainConsensus) CommitReject(blockID ids.ID) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	b, ok := c.blocks[blockID]
+	if !ok || b.committed {
+		return
+	}
+	b.rejected, b.rejectFinal = true, true
+	delete(c.tips, blockID)
+}
+
+// RejectCommitted reports whether the block's rejection was committed by CommitReject.
+func (c *ChainConsensus) RejectCommitted(blockID ids.ID) bool {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	b, ok := c.blocks[blockID]
+	return ok && b.rejectFinal
 }
 
 // Reclamp updates the committee sample size k and quorum alpha to track a changed live

@@ -88,6 +88,9 @@ type Block struct {
 	// committed marks a block the finality ledger accepted (applyPlan); only a cert sets it.
 	committed bool
 	rejected  bool
+	// rejectFinal marks a rejection the engine committed (VM.Reject + pending dropped); it is
+	// permanent and SetRejected never lifts it.
+	rejectFinal bool
 
 	// acceptVoters / rejectVoters are the tally. α means "α distinct validators
 	// agreed"; a plain counter any single voter can advance by repeating itself

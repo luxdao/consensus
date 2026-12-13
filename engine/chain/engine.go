@@ -2220,6 +2220,7 @@ func (t *Transitive) processPendingBlocks() {
 		found[i] = true
 		pending.Decided = true
 		t.blocksRejected++
+		t.consensus.CommitReject(action.blockID)
 		t.dropPendingBlockLocked(action.blockID)
 		// Drop any votes parked for a now-rejected block (it will never be tracked
 		// to drain them) so the buffer cannot leak.
@@ -2383,7 +2384,9 @@ func (t *Transitive) handleVote(vote Vote) {
 			return
 		}
 		// Equivocation is judged only on a vote whose signature verified, keyed on the
-		// canonical block so two wrappers of one inner block are one decision.
+		// canonical block so two wrappers of one inner block are one decision. Accepts on two
+		// wrappers of one inner block with different outer parents or epochs are therefore not
+		// equivocation evidence.
 		if detector != nil {
 			canonical := vote.BlockID
 			if pending.ConsensusBlock != nil {
@@ -2393,8 +2396,15 @@ func (t *Transitive) handleVote(vote Vote) {
 				if sdb != nil {
 					sdb.RecordEvidence(*ev)
 				}
-				t.mu.Unlock()
-				return
+				// An accept after this validator's reject of the same block lifts that reject and
+				// counts, as a reject after its accept is dropped: either order leaves the
+				// validator on the accept side only.
+				if _, rejected := pending.rejectVoters[vote.NodeID]; !vote.Accept || !rejected {
+					t.mu.Unlock()
+					return
+				}
+				delete(pending.rejectVoters, vote.NodeID)
+				pending.RejectCount--
 			}
 		}
 	}
@@ -5161,15 +5171,15 @@ func proposerOf(blk block.Block) ids.NodeID {
 	return ids.EmptyNodeID
 }
 
-// seen reports whether blockID is tracked or finalized here. A block is recorded
-// only after it verifies, so a seen one needs neither its execution nor its
-// tracking again.
+// seen reports whether blockID is tracked, finalized or committed-rejected here. A block is
+// recorded only after it verifies, so a seen one needs neither its execution nor its
+// tracking again; a rejected one is never tracked afresh.
 func (t *Transitive) seen(blockID ids.ID) bool {
 	t.mu.RLock()
-	defer t.mu.RUnlock()
 	_, pending := t.pendingBlocks[blockID]
 	_, final := t.finalizedByCert[blockID]
-	return pending || final
+	t.mu.RUnlock()
+	return pending || final || t.consensus.RejectCommitted(blockID)
 }
 
 // hasRoom reports whether a parsed, not yet verified block would have room at its
