@@ -1249,6 +1249,16 @@ func (t *Transitive) SyncState(ctx context.Context, lastAcceptedID ids.ID, heigh
 	return nil
 }
 
+// markBootstrappedWithoutHint finishes bootstrap when the VM's applied head could not be
+// read. It records NO recovery hint (a height-0 hint would freeze finality and disarm the
+// stale-cert guard); the first fold re-reads the head (ensureAppliedHeadHint) and defers
+// with ErrAppliedHeadUnreadable until it is readable.
+func (t *Transitive) markBootstrappedWithoutHint() {
+	t.mu.Lock()
+	t.bootstrapped = true
+	t.mu.Unlock()
+}
+
 // HealthCheck returns health stats.
 func (t *Transitive) HealthCheck(ctx context.Context) (interface{}, error) {
 	t.mu.RLock()
@@ -3821,19 +3831,22 @@ func (t *Transitive) AcceptWithCert(ctx context.Context, blockID ids.ID, cert Ve
 // leaves the ledger hint-less — Finalize then falls back to seeding at the cert height,
 // the correct behaviour for a genuine genesis/first-finalize with no applied head to
 // anchor to. Never lowers finality: SyncState imports a hint, never a certified entry.
-func (t *Transitive) ensureAppliedHeadHint(ctx context.Context) {
+func (t *Transitive) ensureAppliedHeadHint(ctx context.Context) error {
 	if t.consensus.HasHint() {
-		return
+		return nil
 	}
 	id, err := t.vm.LastAccepted(ctx)
-	if err != nil || id == ids.Empty {
-		return
+	if err != nil {
+		return fmt.Errorf("%w: last accepted: %v", ErrAppliedHeadUnreadable, err)
+	}
+	if id == ids.Empty {
+		return nil // the VM names no block: a genuine genesis, nothing to anchor to
 	}
 	blk, err := t.vm.GetBlock(ctx, id)
 	if err != nil || blk == nil {
-		return
+		return fmt.Errorf("%w: block %s: %v", ErrAppliedHeadUnreadable, id, err)
 	}
-	_ = t.consensus.SyncState(id, blk.Height())
+	return t.consensus.SyncState(id, blk.Height())
 }
 
 // acceptWithCertCore is the one finalization body. signalNext controls only
@@ -3903,8 +3916,14 @@ func (t *Transitive) acceptWithCertCore(ctx context.Context, blockID ids.ID, cer
 	// tracked run folds and executes every height. Idempotent — a hint already seeded by
 	// SyncStateFromVM on boot is left untouched; this only closes the boot race where a
 	// cert arrives before that import. Costs a VM read only while the ledger is unset.
+	//
+	// FAIL CLOSED: a VM that names an applied head we cannot read leaves no anchor, and
+	// folding anyway would seed blind at the cert's own height. The fold is deferred (a
+	// retryable error); only a VM naming no block seeds without a hint.
 	if _, set := t.consensus.GetFinalizedHeight(); !set && t.vm != nil {
-		t.ensureAppliedHeadHint(ctx)
+		if err := t.ensureAppliedHeadHint(ctx); err != nil {
+			return err
+		}
 	}
 
 	plan, err := t.consensus.ApplyCert(Cert{Block: pos.BlockID, Parent: pos.ParentID, ParentCanonical: pos.ParentCanonicalID, Height: pos.Height, Canonical: pos.CanonicalID})
@@ -3949,6 +3968,21 @@ func (t *Transitive) acceptWithCertCore(ctx context.Context, blockID ids.ID, cer
 	// finality, store the serving cert. highestAccepted is the highest height the VM ACTUALLY
 	// applied; the durable floor advances only to it (never past the VM's state).
 	highestAccepted, acceptErr := t.applyBranchFinalization(ctx, plan, blockID, cert)
+
+	// A STALE cert (strictly below the applied head) finalized nothing new, but the block it
+	// names is already applied: settle the tracked copy so it does not linger in
+	// pendingBlocks. The serving cert was stored above; nothing is accepted or counted.
+	if plan.Stale {
+		t.mu.Lock()
+		if pb, ok := t.pendingBlocks[blockID]; ok && !pb.Decided {
+			pb.Decided = true
+			t.finalizedByCert[blockID] = struct{}{}
+			t.dropPendingBlockLocked(blockID)
+			delete(t.bufferedVotes, blockID)
+			delete(t.catchupRequested, blockID)
+		}
+		t.mu.Unlock()
+	}
 
 	// THE NOVA ACCEPT DOES NOT TOUCH THE VOTE GUARD. This is the tier separation, and this is
 	// the place it has to hold. Advancing the guard here — pruneCommittedSlotsBelow on

@@ -189,13 +189,23 @@ func (rt *Runtime) HandleIncomingVote(from ids.NodeID, blockID ids.ID, voteBytes
 //     needs both.
 //
 // Returns true iff the block was finalized as a result of this cert.
+// HandleIncomingCert reports whether certBytes finalized its block. See
+// handleIncomingCertErr for the refusal reason.
 func (rt *Runtime) HandleIncomingCert(certBytes []byte) bool {
+	ok, _ := rt.handleIncomingCertErr(certBytes)
+	return ok
+}
+
+// handleIncomingCertErr is HandleIncomingCert plus the finalizer's error when the finality
+// guard refused a verified cert (nil for every other refusal and for success). Catch-up
+// reads it to tell a retryable defer (ErrAppliedHeadUnreadable) from a rejected cert.
+func (rt *Runtime) handleIncomingCertErr(certBytes []byte) (bool, error) {
 	cert, err := UnmarshalQuorumCert(certBytes)
 	if err != nil {
 		if !rt.config.Logger.IsZero() {
 			rt.config.Logger.Debug("incoming cert: decode failed", log.Err(err))
 		}
-		return false
+		return false, nil
 	}
 
 	// Certificate gossip is deliberately redundant, so the same cert commonly
@@ -214,7 +224,7 @@ func (rt *Runtime) HandleIncomingCert(certBytes []byte) bool {
 	t.mu.RUnlock()
 
 	if verifier == nil {
-		return false
+		return false, nil
 	}
 	// NO FLOOR IS READ HERE. There used to be one — a cheap sub-quorum filter over
 	// the sample committee, K's majority for Nova and Alpha() for Quasar — and it
@@ -238,7 +248,7 @@ func (rt *Runtime) HandleIncomingCert(certBytes []byte) bool {
 	// carrying FEW votes, which are the cheap ones. A certificate carrying many costs
 	// what it always cost, and Verify stops at the first signature that fails.
 	if cert.Position.ChainID != chainID {
-		return false
+		return false, nil
 	}
 
 	// Height gate — reject on height before any finalize work:
@@ -281,7 +291,7 @@ func (rt *Runtime) HandleIncomingCert(certBytes []byte) bool {
 					rt.config.Logger.Warn("incoming cert: UNVERIFIED conflicting cert at a finalized height — dropping, NO evidence (forged/junk signatures cannot slash)",
 						log.Uint64("certHeight", cert.Position.Height), log.Err(verr))
 				}
-				return false
+				return false, nil
 			}
 			// A verified α-of-K cert over a different canonical at a decided height is a
 			// genuine, attributable equivocation. Now, and only now, it is evidence.
@@ -291,7 +301,7 @@ func (rt *Runtime) HandleIncomingCert(certBytes []byte) bool {
 				log.Uint64("certHeight", cert.Position.Height),
 				log.Uint64("finalizedHeight", fh))
 		}
-		return false
+		return false, nil
 	}
 	if exists && pending.ConsensusBlock != nil && pending.ConsensusBlock.height != cert.Position.Height {
 		if !rt.config.Logger.IsZero() {
@@ -300,7 +310,7 @@ func (rt *Runtime) HandleIncomingCert(certBytes []byte) bool {
 				log.Uint64("certHeight", cert.Position.Height),
 				log.Uint64("trackedHeight", pending.ConsensusBlock.height))
 		}
-		return false
+		return false, nil
 	}
 	// We found this block by the cert's OUTER id, and the outer ids are the one
 	// part of a position no signature covers — the signed identity is the inner
@@ -317,7 +327,7 @@ func (rt *Runtime) HandleIncomingCert(certBytes []byte) bool {
 				log.Stringer("certCanonical", certCanonical(cert)),
 				log.Stringer("trackedCanonical", pending.ConsensusBlock.canonicalRep()))
 		}
-		return false
+		return false, nil
 	}
 
 	// Resolve the cert's epoch height from our locally-tracked, locally-verified
@@ -368,7 +378,7 @@ func (rt *Runtime) HandleIncomingCert(certBytes []byte) bool {
 					log.Stringer("blockID", cert.Position.BlockID),
 					log.Uint64("epochHeight", epochHeight))
 			}
-			return false
+			return false, nil
 		}
 	}
 
@@ -381,7 +391,7 @@ func (rt *Runtime) HandleIncomingCert(certBytes []byte) bool {
 			rt.config.Logger.Warn("incoming cert: verification failed",
 				log.Stringer("blockID", cert.Position.BlockID), log.Err(verr))
 		}
-		return false
+		return false, nil
 	}
 
 	// The cert is a valid α-of-K finality proof. Finalize the block if we have
@@ -418,14 +428,14 @@ func (rt *Runtime) HandleIncomingCert(certBytes []byte) bool {
 					log.Uint64("height", cert.Position.Height),
 					log.Int("voters", cert.VoterCount()))
 			}
-			return true
+			return true, nil
 		}
 		rt.requestCatchup(cert.Position.BlockID, ids.EmptyNodeID)
 		if !rt.config.Logger.IsZero() {
 			rt.config.Logger.Debug("incoming cert: valid but block not locally tracked; fetching the certified block",
 				log.Stringer("blockID", cert.Position.BlockID))
 		}
-		return false
+		return false, nil
 	}
 
 	ctx := context.Background()
@@ -437,7 +447,7 @@ func (rt *Runtime) HandleIncomingCert(certBytes []byte) bool {
 	t.mu.Lock()
 	if pending.Decided {
 		t.mu.Unlock()
-		return false
+		return false, nil
 	}
 	pending.cert = cert
 	t.mu.Unlock()
@@ -446,7 +456,7 @@ func (rt *Runtime) HandleIncomingCert(certBytes []byte) bool {
 	// BuildVerifiedQuorumCert runs), so promote it to the finality authority token.
 	vcert, ok := wrapVerifiedCert(cert)
 	if !ok {
-		return false
+		return false, nil
 	}
 
 	// AcceptWithCert is the one finalizer: it commits the certified branch through
@@ -488,7 +498,7 @@ func (rt *Runtime) HandleIncomingCert(certBytes []byte) bool {
 			pd.cert = nil
 		}
 		t.mu.Unlock()
-		return false
+		return false, err
 	}
 
 	rt.fastFollowMu.Lock()
@@ -507,7 +517,7 @@ func (rt *Runtime) HandleIncomingCert(certBytes []byte) bool {
 			log.Uint64("height", cert.Position.Height),
 			log.Int("voters", cert.VoterCount()))
 	}
-	return true
+	return true, nil
 }
 
 // finalizeLocalAliasFromVerifiedCert takes an already-verified α-of-K cert whose outer
