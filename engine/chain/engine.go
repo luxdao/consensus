@@ -3958,8 +3958,11 @@ func (t *Transitive) acceptWithCertCore(ctx context.Context, blockID ids.ID, cer
 	// Fast idempotent out: an already-decided (or untracked) block needs no
 	// re-finalize. FinalizeBranch is itself idempotent, but skipping it avoids the
 	// consensus lock on the hot re-delivery path.
-	// Claiming the pending block and the exists/decided check are one step under t.mu: a
-	// reject committer skips a claimed block, so a finalize and a Reject never both run on it.
+	// Claiming the pending block, its pending ancestors and the exists/decided check are one step
+	// under t.mu: a reject committer skips a claimed block, so a finalize and a Reject never both
+	// run on one block. An ancestor whose reject is committed would be folded into the ledger
+	// without ever being Accept'd, so that is a DEFER: the ancestor is fetched and finalized by
+	// its own certificate first.
 	t.mu.Lock()
 	pending, exists := t.pendingBlocks[blockID]
 	decided := exists && pending.Decided
@@ -3970,11 +3973,26 @@ func (t *Transitive) acceptWithCertCore(ctx context.Context, blockID ids.ID, cer
 	if exists && pending != nil {
 		quasarEpoch = t.epochHeightLocked(pending)
 	}
+	var claimed []*PendingBlock
 	if exists && !decided {
-		pending.finalizing = true
+		claimed = append(claimed, pending)
+		for _, anc := range t.consensus.PathToFinalized(blockID) {
+			if t.consensus.RejectCommitted(anc) {
+				t.mu.Unlock()
+				return &AncestorNotTracked{Missing: anc, Target: blockID}
+			}
+			if ap, ok := t.pendingBlocks[anc]; ok && !ap.Decided {
+				claimed = append(claimed, ap)
+			}
+		}
+		for _, p := range claimed {
+			p.finalizing = true
+		}
 		defer func() {
 			t.mu.Lock()
-			pending.finalizing = false
+			for _, p := range claimed {
+				p.finalizing = false
+			}
 			t.mu.Unlock()
 		}()
 	}

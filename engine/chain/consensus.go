@@ -630,8 +630,35 @@ func (c *ChainConsensus) CommitReject(blockID ids.ID) {
 	if !ok || b.committed {
 		return
 	}
-	b.rejected, b.rejectFinal = true, true
+	b.rejected, b.rejectFinal, b.everRejected = true, true, true
 	delete(c.tips, blockID)
+}
+
+// EverRejected reports whether this node ever committed a reject for the block, even if a
+// certificate has since overridden it. The VM's object for such a block was told Reject.
+func (c *ChainConsensus) EverRejected(blockID ids.ID) bool {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	b, ok := c.blocks[blockID]
+	return ok && b.everRejected
+}
+
+// PathToFinalized lists blockID's tracked ancestors, nearest first, up to the first block the
+// ledger already committed or this node does not track.
+func (c *ChainConsensus) PathToFinalized(blockID ids.ID) []ids.ID {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	var path []ids.ID
+	b, ok := c.blocks[blockID]
+	for ok && len(path) <= len(c.blocks) {
+		parent := b.parentID
+		b, ok = c.blocks[parent]
+		if !ok || b.committed {
+			break
+		}
+		path = append(path, parent)
+	}
+	return path
 }
 
 // RejectedInfo names what a committed-rejected block is: its canonical identity, height and

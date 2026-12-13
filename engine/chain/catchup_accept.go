@@ -573,7 +573,7 @@ func (rt *Runtime) AcceptCatchupBlock(ctx context.Context, blockBytes, certBytes
 	// A block this node rejected is never reused from the VM: its object was told Reject, which
 	// a VM may make final, so the freshly parsed copy is verified and accepted instead.
 	if h, herr := rt.config.VM.GetBlock(ctx, blk.ID()); herr == nil && h != nil &&
-		!rt.Transitive.consensus.RejectCommitted(blk.ID()) {
+		!rt.Transitive.consensus.EverRejected(blk.ID()) {
 		blk, held = h, true
 	}
 

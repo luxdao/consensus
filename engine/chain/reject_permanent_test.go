@@ -588,3 +588,299 @@ func TestCommitRejectsSkipsFinalizingBlock(t *testing.T) {
 		t.Fatalf("a finalizing block was Reject'd (Reject=%d)", blk.RejectCalled())
 	}
 }
+
+// rootCert is a quorum cert over a position that carries validator-set root root.
+func rootCert(t *testing.T, vs *testValidatorSet, chainID, outer, parentOuter, inner, parentInner ids.ID, h uint64, root ids.ID, n int) []byte {
+	t.Helper()
+	pos := VotePosition{ChainID: chainID, Height: h, BlockID: outer, ParentID: parentOuter,
+		CanonicalID: inner, ParentCanonicalID: parentInner, ValidatorSetRoot: root}
+	votes := make([]SignedVote, 0, n)
+	for i := 0; i < n; i++ {
+		votes = append(votes, SignedVote{NodeID: vs.nodeID(i), Accept: true, Signature: vs.sign(i, pos)})
+	}
+	c, err := AssembleQuorumCert(pos, Quasar, uint32(n), votes)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, _ := c.MarshalBinary()
+	return b
+}
+
+// rootRig is a verifier chain whose validator-set root is root at epoch atEpoch and unrelated
+// at every other epoch.
+func rootRig(t *testing.T, root ids.ID, atEpoch uint64) (*Runtime, *testValidatorSet, ids.ID) {
+	vs := newTestValidatorSet(5)
+	chainID := ids.GenerateTestID()
+	other := ids.GenerateTestID()
+	e := NewWithConfig(Config{Params: params5()},
+		WithQuorumCert(chainID, vs.nodeID(4), vs, &recordingGossiper{}, vs.signerFor(4)),
+		WithValidatorSetRoot(ValidatorSetRootFunc(func(h uint64) ids.ID {
+			if h == atEpoch {
+				return root
+			}
+			return other
+		})))
+	if err := e.Start(context.Background(), true); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = e.Stop(context.Background()) })
+	return &Runtime{Transitive: e, config: NetworkConfig{ChainID: chainID, Logger: log.Noop()}}, vs, chainID
+}
+
+// The override requires the cert's validator-set root to be the rejected block's, read at the
+// block's own (non-zero) epoch. Live lane.
+func TestOverrideNeedsSetRootLive(t *testing.T) {
+	root := ids.GenerateTestID()
+	rt, vs, chainID := rootRig(t, root, 5)
+	e := rt.Transitive
+	id := ids.GenerateTestID()
+	_ = e.consensus.AddBlock(context.Background(), &Block{id: id, height: 1, pChainHeight: 5})
+	e.consensus.CommitReject(id)
+	if _, _, epoch, ok := e.consensus.RejectedInfo(id); !ok || epoch != 5 {
+		t.Fatalf("RejectedInfo epoch=%d ok=%v, want 5", epoch, ok)
+	}
+	rt.HandleIncomingCert(rootCert(t, vs, chainID, id, ids.Empty, id, ids.Empty, 1, ids.GenerateTestID(), 4))
+	if overrides(rt) != 0 {
+		t.Fatal("a wrong set-root overrode")
+	}
+	rt.HandleIncomingCert(rootCert(t, vs, chainID, id, ids.Empty, id, ids.Empty, 1, root, 4))
+	if overrides(rt) != 1 {
+		t.Fatal("the right set-root, at the block's epoch, did not override")
+	}
+}
+
+// Catch-up lane, same rule.
+func TestOverrideNeedsSetRootCatchup(t *testing.T) {
+	root := ids.GenerateTestID()
+	rt, vs, chainID := rootRig(t, root, 5)
+	e := rt.Transitive
+	id := ids.GenerateTestID()
+	blk := &verifyOnceBlock{id: id, height: 1, timestamp: time.Now(), bytes: id[:]}
+	_ = e.consensus.AddBlock(context.Background(), &Block{id: id, height: 1, pChainHeight: 5})
+	e.consensus.CommitReject(id)
+	rt.trackVerifiedForCatchup(context.Background(), blk, rootCert(t, vs, chainID, id, ids.Empty, id, ids.Empty, 1, ids.GenerateTestID(), 4))
+	if overrides(rt) != 0 {
+		t.Fatal("catch-up: a wrong set-root overrode")
+	}
+	rt.trackVerifiedForCatchup(context.Background(), blk, rootCert(t, vs, chainID, id, ids.Empty, id, ids.Empty, 1, root, 4))
+	if overrides(rt) != 1 {
+		t.Fatal("catch-up: the right set-root did not override")
+	}
+}
+
+// CommitReject takes the block off the build tips.
+func TestCommitRejectDropsTip(t *testing.T) {
+	c := NewChainConsensus(5, 4, 2)
+	b := &Block{id: ids.GenerateTestID(), height: 1}
+	_ = c.AddBlock(context.Background(), b)
+	c.CommitReject(b.id)
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	if c.tips[b.id] {
+		t.Fatal("a committed-rejected block stayed a build tip")
+	}
+}
+
+// A live cert clears the reject before the catch-up block arrives; the VM's old (Reject'd)
+// object is still not reused.
+func TestLiveThenCatchupUsesFreshObject(t *testing.T) {
+	rt, vs, chainID := certRig(t)
+	e := rt.Transitive
+	id := ids.GenerateTestID()
+	mk := func() *verifyOnceBlock {
+		return &verifyOnceBlock{id: id, height: 1, timestamp: time.Now(), bytes: id[:]}
+	}
+	old, fresh := mk(), mk()
+	_ = old.Reject(context.Background())
+	_ = e.consensus.AddBlock(context.Background(), &Block{id: id, height: 1})
+	e.consensus.CommitReject(id)
+	rt.config.VM = finalVM{verifyOnceVM: &verifyOnceVM{}, held: finalBlock{old}, parsed: finalBlock{fresh}}
+	cert := canonicalCert(t, vs, chainID, id, ids.Empty, id, ids.Empty, 1, 0, 4)
+	rt.HandleIncomingCert(cert)
+	if e.consensus.RejectCommitted(id) {
+		t.Fatal("precondition: the live cert must have cleared the reject")
+	}
+	if err := rt.AcceptCatchupBlock(context.Background(), id[:], cert); err != nil {
+		t.Fatalf("catch-up failed: %v", err)
+	}
+	if old.AcceptCalled() != 0 || fresh.AcceptCalled() != 1 {
+		t.Fatalf("old accept=%d fresh accept=%d, want 0/1", old.AcceptCalled(), fresh.AcceptCalled())
+	}
+}
+
+// ancestorRig tracks G (finalized) -> A -> C and commits a reject for A.
+func ancestorRig(t *testing.T) (rt *Runtime, vs *testValidatorSet, chainID ids.ID, a, c *verifyOnceBlock, ids4 [4]ids.ID) {
+	rt, vs, chainID = certRig(t)
+	e := rt.Transitive
+	iG, oG := ids.GenerateTestID(), ids.GenerateTestID()
+	iA, oA, iC, oC := ids.GenerateTestID(), ids.GenerateTestID(), ids.GenerateTestID(), ids.GenerateTestID()
+	trackEnvelope(rt, oG, ids.Empty, iG, ids.Empty, 1, 0)
+	if !rt.HandleIncomingCert(canonicalCert(t, vs, chainID, oG, ids.Empty, iG, ids.Empty, 1, 0, 4)) {
+		t.Fatal("seed cert did not finalize")
+	}
+	a = trackEnvelope(rt, oA, oG, iA, iG, 2, 0)
+	c = trackEnvelope(rt, oC, oA, iC, iA, 3, 0)
+	e.consensus.mu.Lock()
+	e.consensus.blocks[oA].rejected = true
+	e.consensus.mu.Unlock()
+	e.commitRejects([]blockAction{{blockID: oA, vmBlock: a}})
+	return rt, vs, chainID, a, c, [4]ids.ID{oA, iA, oC, iC}
+}
+
+// A cert for a child of a committed-rejected ancestor never folds the ancestor into the ledger
+// without a VM.Accept: finalize defers, the ancestor is fetched, and the claim on the child is
+// released.
+func TestCertDefersOnRejectedAncestor(t *testing.T) {
+	rt, vs, chainID, a, c, id := ancestorRig(t)
+	e := rt.Transitive
+	oA, iA, oC, iC := id[0], id[1], id[2], id[3]
+	if rt.HandleIncomingCert(canonicalCert(t, vs, chainID, oC, oA, iC, iA, 3, 0, 4)) {
+		t.Fatal("finalized a child over a rejected ancestor")
+	}
+	if _, ok := e.consensus.FinalizedBlockAtHeight(2); ok {
+		t.Fatal("the ledger folded a rejected ancestor")
+	}
+	if a.AcceptCalled() != 0 || c.AcceptCalled() != 0 {
+		t.Fatalf("accepts on a rejected branch: A=%d C=%d", a.AcceptCalled(), c.AcceptCalled())
+	}
+	e.mu.RLock()
+	claimed := e.pendingBlocks[oC].finalizing
+	e.mu.RUnlock()
+	if claimed {
+		t.Fatal("a failed finalize kept its claim")
+	}
+	// The claim is released, so the child can still be rejected.
+	e.consensus.mu.Lock()
+	e.consensus.blocks[oC].rejected = true
+	e.consensus.mu.Unlock()
+	e.commitRejects([]blockAction{{blockID: oC, vmBlock: c}})
+	if c.RejectCalled() != 1 {
+		t.Fatalf("a released block could not be rejected (Reject=%d)", c.RejectCalled())
+	}
+}
+
+// After the ancestor's own cert overrides the reject and it is fetched fresh, the chain finalizes.
+func TestRejectedAncestorRecoversViaItsOwnCert(t *testing.T) {
+	rt, vs, chainID, _, c, id := ancestorRig(t)
+	e := rt.Transitive
+	oA, iA, oC, iC := id[0], id[1], id[2], id[3]
+	certC := canonicalCert(t, vs, chainID, oC, oA, iC, iA, 3, 0, 4)
+	rt.HandleIncomingCert(certC)
+	fresh := &verifyOnceBlock{id: oA, parentID: ids.Empty, height: 2, timestamp: time.Now(), bytes: oA[:]}
+	rt.trackVerifiedForCatchup(context.Background(), fresh, canonicalCert(t, vs, chainID, oA, ids.Empty, iA, ids.Empty, 2, 0, 4))
+	if overrides(rt) != 1 {
+		t.Fatalf("the ancestor's own cert did not override (%d)", overrides(rt))
+	}
+	if !rt.HandleIncomingCert(certC) {
+		t.Fatal("the chain did not finalize after the ancestor recovered")
+	}
+	if _, ok := e.consensus.FinalizedBlockAtHeight(3); !ok || fresh.AcceptCalled() != 1 || c.AcceptCalled() != 1 {
+		t.Fatalf("A accept=%d C accept=%d", fresh.AcceptCalled(), c.AcceptCalled())
+	}
+}
+
+// acceptHook runs fn inside VM.Accept, where a concurrent reject committer would strike.
+type acceptHook struct {
+	*verifyOnceBlock
+	fn func()
+}
+
+func (h acceptHook) Accept(ctx context.Context) error {
+	h.fn()
+	return h.verifyOnceBlock.Accept(ctx)
+}
+
+// A reject committed while a verified cert is finalizing the block (or its pending ancestor)
+// never reaches VM.Reject. Deterministic: the committer runs inside VM.Accept.
+func TestRejectCommitterCannotStrikeDuringFinalize(t *testing.T) {
+	rt, vs, chainID := certRig(t)
+	e := rt.Transitive
+	iG, oG := ids.GenerateTestID(), ids.GenerateTestID()
+	iA, oA, iC, oC := ids.GenerateTestID(), ids.GenerateTestID(), ids.GenerateTestID(), ids.GenerateTestID()
+	trackEnvelope(rt, oG, ids.Empty, iG, ids.Empty, 1, 0)
+	if !rt.HandleIncomingCert(canonicalCert(t, vs, chainID, oG, ids.Empty, iG, ids.Empty, 1, 0, 4)) {
+		t.Fatal("seed cert did not finalize")
+	}
+	a := trackEnvelope(rt, oA, oG, iA, iG, 2, 0)
+	c := trackEnvelope(rt, oC, oA, iC, iA, 3, 0)
+	for _, id := range []ids.ID{oA, oC} {
+		e.consensus.mu.Lock()
+		e.consensus.blocks[id].rejected = true
+		e.consensus.mu.Unlock()
+	}
+	strike := func() {
+		e.commitRejects([]blockAction{{blockID: oA, vmBlock: a}, {blockID: oC, vmBlock: c}})
+	}
+	e.mu.Lock()
+	e.pendingBlocks[oA].VMBlock = acceptHook{a, strike}
+	e.pendingBlocks[oC].VMBlock = acceptHook{c, strike}
+	e.mu.Unlock()
+	if !rt.HandleIncomingCert(canonicalCert(t, vs, chainID, oC, oA, iC, iA, 3, 0, 4)) {
+		t.Fatal("the cert did not finalize")
+	}
+	if a.RejectCalled() != 0 || c.RejectCalled() != 0 || a.AcceptCalled() != 1 || c.AcceptCalled() != 1 {
+		t.Fatalf("A acc/rej=%d/%d C acc/rej=%d/%d, want 1/0 each", a.AcceptCalled(), a.RejectCalled(), c.AcceptCalled(), c.RejectCalled())
+	}
+}
+
+// A reject committed for a pending ancestor races a cert for its child: the ancestor is either
+// Accept'd by the cert or deferred, never both Reject'd and folded into the ledger.
+func TestAncestorRejectRacesChildCert(t *testing.T) {
+	for it := 0; it < 300; it++ {
+		rt, vs, chainID := certRig(t)
+		e := rt.Transitive
+		iG, oG := ids.GenerateTestID(), ids.GenerateTestID()
+		iA, oA, iC, oC := ids.GenerateTestID(), ids.GenerateTestID(), ids.GenerateTestID(), ids.GenerateTestID()
+		trackEnvelope(rt, oG, ids.Empty, iG, ids.Empty, 1, 0)
+		rt.HandleIncomingCert(canonicalCert(t, vs, chainID, oG, ids.Empty, iG, ids.Empty, 1, 0, 4))
+		a := trackEnvelope(rt, oA, oG, iA, iG, 2, 0)
+		trackEnvelope(rt, oC, oA, iC, iA, 3, 0)
+		e.consensus.mu.Lock()
+		e.consensus.blocks[oA].rejected = true
+		e.consensus.mu.Unlock()
+		cert := canonicalCert(t, vs, chainID, oC, oA, iC, iA, 3, 0, 4)
+		done := make(chan struct{}, 2)
+		go func() { e.commitRejects([]blockAction{{blockID: oA, vmBlock: a}}); done <- struct{}{} }()
+		go func() { rt.HandleIncomingCert(cert); done <- struct{}{} }()
+		<-done
+		<-done
+		_, fin := e.consensus.FinalizedBlockAtHeight(2)
+		if a.AcceptCalled() > 0 && a.RejectCalled() > 0 {
+			t.Fatalf("iteration %d: Accept after Reject on one object", it)
+		}
+		if fin && a.AcceptCalled() == 0 {
+			t.Fatalf("iteration %d: ledger final without VM.Accept", it)
+		}
+		_ = e.Stop(context.Background())
+	}
+}
+
+// A finalize that fails after the claim (a missing ancestor in the ledger fold) releases it, so
+// the block can still be rejected.
+func TestFailedFinalizeReleasesClaim(t *testing.T) {
+	rt, vs, chainID := certRig(t)
+	e := rt.Transitive
+	iG, oG := ids.GenerateTestID(), ids.GenerateTestID()
+	trackEnvelope(rt, oG, ids.Empty, iG, ids.Empty, 1, 0)
+	if !rt.HandleIncomingCert(canonicalCert(t, vs, chainID, oG, ids.Empty, iG, ids.Empty, 1, 0, 4)) {
+		t.Fatal("seed cert did not finalize")
+	}
+	iX, oX, iC, oC := ids.GenerateTestID(), ids.GenerateTestID(), ids.GenerateTestID(), ids.GenerateTestID()
+	c := trackEnvelope(rt, oC, oX, iC, iX, 3, 0) // parent X is never tracked
+	if rt.HandleIncomingCert(canonicalCert(t, vs, chainID, oC, oX, iC, iX, 3, 0, 4)) {
+		t.Fatal("finalized over an untracked ancestor")
+	}
+	e.mu.RLock()
+	claimed := e.pendingBlocks[oC].finalizing
+	e.mu.RUnlock()
+	if claimed {
+		t.Fatal("a failed finalize kept its claim")
+	}
+	e.consensus.mu.Lock()
+	e.consensus.blocks[oC].rejected = true
+	e.consensus.mu.Unlock()
+	e.commitRejects([]blockAction{{blockID: oC, vmBlock: c}})
+	if c.RejectCalled() != 1 {
+		t.Fatalf("Reject=%d, want 1", c.RejectCalled())
+	}
+}

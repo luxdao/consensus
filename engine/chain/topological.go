@@ -91,6 +91,9 @@ type Block struct {
 	// rejectFinal marks a rejection the engine committed (VM.Reject + pending dropped); it is
 	// permanent and SetRejected never lifts it.
 	rejectFinal bool
+	// everRejected marks a block this node committed a reject for; an override clears
+	// rejectFinal but never this, so the VM's old (Reject'd) object is never reused.
+	everRejected bool
 
 	// acceptVoters / rejectVoters are the tally. α means "α distinct validators
 	// agreed"; a plain counter any single voter can advance by repeating itself
