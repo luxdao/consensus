@@ -19,6 +19,7 @@ func mkBlock(id, parent ids.ID, height uint64, canonical, parentCanonical ids.ID
 		canonicalID:       canonical,
 		parentCanonicalID: parentCanonical,
 		accepted:          accepted,
+		committed:         accepted,
 	}
 }
 
@@ -62,8 +63,8 @@ func TestAdvProd_WrapperByCanonical_ExactHeightAndCanonical(t *testing.T) {
 	}
 }
 
-// #4 — "prefer accepted" tiebreak: when several aliases of one inner block are tracked,
-// the accepted one (the wrapper the VM committed) is returned deterministically.
+// #4 — "prefer committed" tiebreak: when several aliases of one inner block are tracked,
+// the ledger-committed one (the wrapper the VM committed) is returned deterministically.
 func TestAdvProd_WrapperByCanonical_PrefersAccepted(t *testing.T) {
 	tip := ids.GenerateTestID()
 	inner6 := ids.GenerateTestID()

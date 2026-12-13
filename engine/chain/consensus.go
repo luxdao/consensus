@@ -216,6 +216,7 @@ func (c *ChainConsensus) applyPlan(plan Plan) {
 	for _, id := range plan.Accept {
 		if b, ok := c.blocks[id]; ok {
 			b.accepted = true
+			b.committed = true
 		}
 		delete(c.tips, id) // a finalized block is no longer an open build tip
 	}

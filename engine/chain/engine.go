@@ -2211,7 +2211,7 @@ func (t *Transitive) processPendingBlocks() {
 	found := make([]bool, len(rejected))
 	for i, action := range rejected {
 		pending, exists := t.pendingBlocks[action.blockID]
-		if !exists || pending.Decided {
+		if !exists || pending.Decided || !t.rejectFinalLocked(pending) {
 			continue
 		}
 		found[i] = true
@@ -2235,6 +2235,26 @@ func (t *Transitive) processPendingBlocks() {
 			action.vmBlock.Reject(ctx)
 		}
 	}
+}
+
+// rejectFinalLocked reports whether a count-reached rejection may be committed. On a stake-weighted
+// multi-validator chain the rejecting stake must leave the block unable to reach the ⅔ certificate;
+// a count of light validators alone must not drop a block the stake majority may still certify.
+// Caller holds t.mu.
+func (t *Transitive) rejectFinalLocked(pending *PendingBlock) bool {
+	if t.stakeSource == nil || t.consensus.K() == 1 {
+		return true
+	}
+	epoch := t.epochHeightLocked(pending)
+	total := t.stakeSource.SignerStake(epoch)
+	if total == 0 {
+		return false
+	}
+	var rej uint64
+	for voter := range pending.rejectVoters {
+		rej += t.stakeSource.Weight(voter, epoch)
+	}
+	return total-min(rej, total) <= config.TwoThirdsStakeFloor(total)
 }
 
 func (t *Transitive) voteHandlerWithCtx(ctx context.Context) {
@@ -2389,7 +2409,7 @@ func (t *Transitive) handleVote(vote Vote) {
 		// ignored here by recordCertVoteLocked: they carry the Nova tally above,
 		// never the exportable Quasar witness.
 		t.recordCertVoteLocked(pending, vote)
-		t.reclampCommitteeLocked(vote.BlockID)
+		t.reclampToVerifiedEpochLocked(t.epochHeightLocked(pending))
 	} else {
 		if pending.rejectVoters == nil {
 			pending.rejectVoters = make(map[ids.NodeID]struct{})
@@ -3562,11 +3582,11 @@ func (t *Transitive) TryAccept(ctx context.Context, blockID ids.ID) error {
 	// Track the live validator set: re-clamp the committee UP before choosing the single-validator
 	// vs multi-validator finality path, so a chain that launched single-validator does not keep
 	// finalizing unilaterally after it decentralizes (RED's 1→N fork).
-	t.reclampCommitteeLocked(blockID)
+	t.reclampCommitteeLocked()
 	// K()==1 is the single-validator finality path. A multi-validator chain can no longer
 	// REACH K()==1 through the live-committee sizer: bftCommittee floors a presetK>1
 	// committee at the minimal BFT size (K≥4/α≥3) even when the validator count transiently
-	// reads 1 during a restart, and reclampCommitteeLocked only ever grows K. So K()==1 now
+	// reads 1 during a restart, and the no-stake-source reclamp only ever grows K. So K()==1 now
 	// implies a genuinely single-validator chain (presetK≤1: --dev, SingleValidatorParams,
 	// or a launch-single L1 whose live set really is one) — the ONLY case where self-finality
 	// is sound (no peer to fork against). The transient-K=1 self-finalization that forks a
@@ -3691,23 +3711,16 @@ func (t *Transitive) assembleVerifiedCertLocked(pending *PendingBlock, blockID i
 // one block per height, contiguous, reorg-on-conflict) does the commit. This degenerate
 // token exists ONLY for K==1 and can never arise for K>1 (TryAccept's K>1 branch never
 // calls here).
-// reclampCommitteeLocked tracks the Nova sampling committee (k, alpha) to the validator set.
-// With a stake source it is sized from SignerCount at the epoch of the block under decision
-// (bftCommittee: floor 4, alpha=floor(2k/3)+1), moving up and down; epochs only advance, so every
-// node derives the same committee from the same chain. Without one it grows toward the live
-// count and never shrinks. The count quorum is liveness only; the stake certificate decides finality.
-// Caller holds t.mu.
-func (t *Transitive) reclampCommitteeLocked(blockID ids.ID) {
-	if t.liveValidatorCount == nil || t.presetK <= 0 {
+// reclampCommitteeLocked grows the committee toward the live validator count on a chain with no
+// stake source, and never shrinks it: a transient low count must not lower the quorum. A chain
+// with a stake source is sized by reclampToVerifiedEpochLocked instead. Caller holds t.mu.
+func (t *Transitive) reclampCommitteeLocked() {
+	if t.liveValidatorCount == nil || t.presetK <= 0 || t.stakeSource != nil {
 		return
 	}
 	// RESOLVED-SET GATE: act only once a block has finalized, so a fresh chain that over-reports
 	// its set before it resolves cannot skip the K==1 inline finalize and wedge at block 0.
 	if _, set := t.consensus.GetFinalizedHeight(); !set {
-		return
-	}
-	if t.stakeSource != nil {
-		t.reclampToEpochLocked(blockID)
 		return
 	}
 	count := t.liveValidatorCount()
@@ -3719,7 +3732,7 @@ func (t *Transitive) reclampCommitteeLocked(blockID ids.ID) {
 		newK = count
 	}
 	if newK <= t.consensus.K() {
-		return // no stake source: UP-ONLY
+		return
 	}
 	newAlpha := bftAlpha(newK) // the BFT ⅔ supermajority — ONE formula (config.TwoThirdsStakeFloor)
 	t.consensus.Reclamp(newK, newAlpha)
@@ -3730,31 +3743,48 @@ func (t *Transitive) reclampCommitteeLocked(blockID ids.ID) {
 	}
 }
 
-// reclampToEpochLocked sizes the committee from the signing set at the block's epoch, ignoring
-// any epoch older than one already applied. Caller holds t.mu.
-func (t *Transitive) reclampToEpochLocked(blockID ids.ID) {
-	epoch, ok := t.consensus.EpochHeightOf(blockID)
-	if !ok || (t.committeeEpochSet && epoch < t.committeeEpoch) {
+// reclampToVerifiedEpochLocked sizes the committee from the signing set at epoch, up or down.
+// The epoch must come from a position whose signed vote verified: a block's epoch prefix is
+// unsigned, so no other source may drive it. An epoch older than the newest applied is ignored,
+// and an unresolved set keeps the committee. The count quorum is liveness only; the stake
+// certificate decides finality. Caller holds t.mu.
+func (t *Transitive) reclampToVerifiedEpochLocked(epoch uint64) {
+	if t.stakeSource == nil || t.presetK <= 0 {
+		return
+	}
+	if t.committeeEpochSet && epoch <= t.committeeEpoch {
+		return
+	}
+	if _, set := t.consensus.GetFinalizedHeight(); !set {
 		return
 	}
 	n := t.stakeSource.SignerCount(epoch)
 	if n < 1 {
-		return // unresolved set at this epoch — keep the committee
-	}
-	newK, newAlpha, clamped := bftCommittee(t.presetK, n)
-	if !clamped {
-		newK, newAlpha = t.presetK, bftAlpha(t.presetK)
+		return // unresolved set at this epoch — keep the committee and the epoch
 	}
 	t.committeeEpoch, t.committeeEpochSet = epoch, true
+	newK, newAlpha, clamped := bftCommittee(t.presetK, n)
+	if !clamped {
+		newK, newAlpha = t.presetK, t.presetAlpha()
+	}
 	oldK := t.consensus.K()
 	if newK == oldK && newAlpha == t.consensus.Alpha() {
 		return
 	}
 	t.consensus.Reclamp(newK, newAlpha)
 	if t.log != nil {
-		t.log.Warn("committee re-clamped to the signing set at the block's epoch",
+		t.log.Warn("committee re-clamped to the signing set at a verified epoch",
 			"oldK", oldK, "newK", newK, "newAlpha", newAlpha, "signers", n, "epoch", epoch, "presetK", t.presetK)
 	}
+}
+
+// presetAlpha is the configured quorum for a full-size committee, falling back to the BFT
+// supermajority when the params do not describe the preset.
+func (t *Transitive) presetAlpha() int {
+	if t.params.K == t.presetK && t.params.AlphaPreference > 0 {
+		return t.params.AlphaPreference
+	}
+	return bftAlpha(t.presetK)
 }
 
 func (t *Transitive) buildSingleValidatorCertLocked(pending *PendingBlock, blockID ids.ID) VerifiedQuorumCert {
@@ -3765,9 +3795,9 @@ func (t *Transitive) buildSingleValidatorCertLocked(pending *PendingBlock, block
 	if cert, ok := t.assembleVerifiedCertLocked(pending, blockID); ok {
 		return cert
 	}
-	// DECENTRALIZATION FORK GUARD (belt over reclampCommitteeLocked). Re-read the LIVE validator
+	// DECENTRALIZATION FORK GUARD (belt over the live-count reclamp). Re-read the LIVE validator
 	// count and REFUSE to synthesize a 1-of-1 cert if the set has grown past ONE validator. K is
-	// clamped at construction and re-clamped UP by reclampCommitteeLocked before the
+	// clamped at construction and, with no stake source, re-clamped UP before the
 	// single-validator decision, so K()==1 should already imply a one-validator set — but a lone
 	// validator must NEVER finalize a synthesized 1-of-1 cert on a multi-validator chain: RED's
 	// 1→N fork is that validators 2..N reject the unsigned cert (VerifyWeighted / real quorum)
@@ -3776,7 +3806,7 @@ func (t *Transitive) buildSingleValidatorCertLocked(pending *PendingBlock, block
 	// peers' votes arrive). count<1 (unwired sampler / --dev / a not-yet-resolved set) keeps the
 	// genuine-single-validator + dev path (the n=1 fix) — a fresh chain that knows of no other
 	// validator has no fork to create.
-	// RESOLVED-SET GATE (mirrors reclampCommitteeLocked): only refuse to synthesize once the chain
+	// RESOLVED-SET GATE (mirrors the reclamp gate): only refuse to synthesize once the chain
 	// has FINALIZED at least one block, so a fresh single-validator chain that transiently
 	// over-reports its count cannot wedge its own first block by refusing the 1-of-1 cert. Once the
 	// set is authoritative, a live count > 1 means this stuck-K==1 engine must NOT finalize
@@ -4952,7 +4982,7 @@ func (t *Transitive) buildBlocksLocked(ctx context.Context) error {
 		// Track the live validator set FIRST: re-clamp the committee UP so a chain that launched
 		// single-validator switches to the real k-of-N quorum path the moment it decentralizes,
 		// rather than continuing to self-vote+synthesize a 1-of-1 cert (RED's 1→N fork).
-		t.reclampCommitteeLocked(vmBlock.ID())
+		t.reclampCommitteeLocked()
 		if t.consensus.K() == 1 {
 			t.recordOwnVoteLocked(pb, vmBlock.ID())
 		}

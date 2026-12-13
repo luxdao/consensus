@@ -84,8 +84,10 @@ type Block struct {
 
 	// Consensus state - Photon -> Wave -> Focus finality
 	driver   *engine.Driver
-	accepted bool
-	rejected bool
+	accepted bool // the α-count liveness flag; never an authority
+	// committed marks a block the finality ledger accepted (applyPlan); only a cert sets it.
+	committed bool
+	rejected  bool
 
 	// acceptVoters / rejectVoters are the tally. α means "α distinct validators
 	// agreed"; a plain counter any single voter can advance by repeating itself
@@ -521,9 +523,9 @@ func (a blocksAncestry) Parent(id ids.ID) (ids.ID, uint64, ids.ID, ids.ID, bool)
 // WrapperByCanonical resolves an inner execution commitment at a height to a
 // locally-tracked outer wrapper of it — any alias — so the finality walk can collapse a
 // sibling wrapper in place of the exact envelope a cert named (the intermediate ancestor
-// the node holds under a different proposervm wrapper). It prefers an already-accepted
-// wrapper when several tracked aliases exist, so the walk lands on the block the VM
-// committed. A miss (ok=false) means the node holds NO wrapper of that inner block,
+// the node holds under a different proposervm wrapper). It prefers a ledger-committed
+// wrapper (never one that only reached the α count) when several tracked aliases exist, so
+// the walk lands on the block the VM committed. A miss (ok=false) means the node holds NO wrapper of that inner block,
 // preserving the fail-closed behind-node defer (ErrAncestorNotTracked). This is a rare
 // defer-path O(n) scan over the live block set, matching pendingByCanonicalLocked.
 func (a blocksAncestry) WrapperByCanonical(canonical ids.ID, height uint64) (ids.ID, bool) {
@@ -536,16 +538,16 @@ func (a blocksAncestry) WrapperByCanonical(canonical ids.ID, height uint64) (ids
 	// still wins outright; among uncommitted aliases the lowest id wins, so every
 	// node lands on the same block.
 	var hit ids.ID
-	found := false
+	found, hitCommitted := false, false
 	for id, b := range a.blocks {
 		if b.height != height || b.canonicalRep() != canonical {
 			continue
 		}
-		if b.accepted {
-			return id, true // the wrapper the VM actually committed — prefer it
+		if found && hitCommitted && !b.committed {
+			continue
 		}
-		if !found || id.Compare(hit) < 0 {
-			hit, found = id, true
+		if !found || (b.committed && !hitCommitted) || (b.committed == hitCommitted && id.Compare(hit) < 0) {
+			hit, found, hitCommitted = id, true, b.committed
 		}
 	}
 	return hit, found
