@@ -344,6 +344,14 @@ func (c *ChainConsensus) SyncState(lastAcceptedID ids.ID, height uint64) error {
 	return nil
 }
 
+// markBootstrapped marks the engine bootstrapped without importing a hint or touching
+// finality.
+func (c *ChainConsensus) markBootstrapped() {
+	c.mu.Lock()
+	c.bootstrapped = true
+	c.mu.Unlock()
+}
+
 // GetFinalizedTip returns the BUILD ANCHOR — the certified finalized tip (outer
 // id) once a cert has finalized, else the recovery hint (vm.LastAccepted). This is
 // the "what is the VM building on" view used by health checks and preference; it is

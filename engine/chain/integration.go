@@ -1278,14 +1278,17 @@ func (rt *Runtime) OnImportComplete(ctx context.Context) error {
 		blk, err := rt.config.VM.GetBlock(ctx, lastAcceptedID)
 		if err != nil {
 			if hasLogger {
-				logger.Warn("OnImportComplete: failed to get block details",
+				logger.Warn("OnImportComplete: failed to get block details; finishing bootstrap without a recovery hint (the first fold re-reads the head and defers until it is readable)",
 					log.Stringer("blockID", lastAcceptedID),
 					log.Err(err))
 			}
-			// Continue with height 0 - consensus can recover
-		} else {
-			height = blk.Height()
+			// A hint at height 0 would freeze finality and disarm the stale-cert guard.
+			// Finish bootstrap and steer the VM, but record no hint.
+			_ = rt.config.VM.SetPreference(ctx, lastAcceptedID)
+			rt.Transitive.markBootstrappedWithoutHint()
+			return nil
 		}
+		height = blk.Height()
 	}
 
 	// Step 3: Update VM preference to build on current tip

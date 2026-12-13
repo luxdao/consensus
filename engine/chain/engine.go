@@ -1249,6 +1249,19 @@ func (t *Transitive) SyncState(ctx context.Context, lastAcceptedID ids.ID, heigh
 	return nil
 }
 
+// markBootstrappedWithoutHint finishes bootstrap when the VM's applied head could not be
+// read. It records NO recovery hint (a height-0 hint would freeze finality and disarm the
+// stale-cert guard); the first fold re-reads the head (ensureAppliedHeadHint) and defers
+// with ErrAppliedHeadUnreadable until it is readable.
+func (t *Transitive) markBootstrappedWithoutHint() {
+	t.mu.Lock()
+	t.bootstrapped = true
+	t.mu.Unlock()
+	if t.consensus != nil {
+		t.consensus.markBootstrapped()
+	}
+}
+
 // HealthCheck returns health stats.
 func (t *Transitive) HealthCheck(ctx context.Context) (interface{}, error) {
 	t.mu.RLock()

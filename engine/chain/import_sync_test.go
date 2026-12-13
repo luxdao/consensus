@@ -199,6 +199,7 @@ func TestOnImportComplete_GetBlockError(t *testing.T) {
 	require.NoError(err)
 	require.True(rt.IsBootstrapped())
 	require.Equal(importedBlockID, vm.setPreferenceID, "SetPreference should still be called")
+	require.False(rt.Transitive.consensus.HasHint(), "no height-0 hint may be recorded for an unreadable head")
 }
 
 // TestOnImportComplete_SetPreferenceError tests that SetPreference errors are non-fatal.

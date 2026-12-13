@@ -417,3 +417,90 @@ func TestSyncStateFromVM_UnreadableHeadIsAnError(t *testing.T) {
 		t.Fatalf("a hint was recorded for an unreadable head")
 	}
 }
+
+// OnImportComplete with an unreadable head finishes bootstrap but records NO hint, so the
+// first fold still fails closed and the stale-cert guard stays armed once the head reads.
+func TestStaleCert_OnImportCompleteUnreadableHeadRecordsNoHint(t *testing.T) {
+	vs := newTestValidatorSet(5)
+	base := newCatchupVM()
+	vm := &failingHeadVM{advancingVM: &advancingVM{catchupVM: base}}
+	rt, chainID, _ := newCatchupRuntime(t, vs, 0, vm)
+	ctx := context.Background()
+
+	c := linkedChain(base, 995, 1001)
+	_ = vm.SetPreference(ctx, c[staleHint].id)
+	vm.failGet.Store(true)
+	if err := rt.OnImportComplete(ctx); err != nil {
+		t.Fatalf("OnImportComplete: %v", err)
+	}
+	if !rt.IsBootstrapped() {
+		t.Fatalf("bootstrap must still finish")
+	}
+	if rt.Transitive.consensus.HasHint() {
+		t.Fatalf("a hint was recorded for an unreadable head")
+	}
+
+	old, n := c[997], c[staleHint+1]
+	if err := rt.AcceptCatchupBlock(ctx, old.bytes, catchupCertFor(t, vs, chainID, old, []int{0, 1, 2, 3}, 4)); err == nil {
+		t.Fatalf("fold with an unreadable head must be deferred")
+	}
+	if _, set := rt.Transitive.consensus.GetFinalizedHeight(); set {
+		t.Fatalf("seeded with an unreadable head")
+	}
+
+	vm.failGet.Store(false)
+	// Readable again: a stale cert is declined (guard armed) and N+1 advances.
+	if err := rt.AcceptCatchupBlock(ctx, old.bytes, catchupCertFor(t, vs, chainID, old, []int{0, 1, 2, 3}, 4)); err != nil {
+		t.Fatalf("stale cert once readable: %v", err)
+	}
+	if _, set := rt.Transitive.consensus.GetFinalizedHeight(); set {
+		t.Fatalf("stale cert seeded the ledger — the guard was disarmed")
+	}
+	if err := rt.AcceptCatchupBlock(ctx, n.bytes, catchupCertFor(t, vs, chainID, n, []int{0, 1, 2, 3}, 4)); err != nil {
+		t.Fatalf("N+1: %v", err)
+	}
+	if fh, set := rt.Transitive.consensus.GetFinalizedHeight(); !set || fh != staleHint+1 {
+		t.Fatalf("ledger at (%d,%v), want %d", fh, set, staleHint+1)
+	}
+}
+
+// A vote for a settled stale block takes the finalized-block path: it is not parked in
+// bufferedVotes and triggers no fetch.
+func TestStaleCert_VoteOnSettledBlockIsNotParked(t *testing.T) {
+	vs := newTestValidatorSet(5)
+	base := newCatchupVM()
+	vm := &advancingVM{catchupVM: base}
+	rt, chainID, _ := newCatchupRuntime(t, vs, 0, vm)
+	ctx := context.Background()
+
+	c := linkedChain(base, 995, 1000)
+	_ = vm.SetPreference(ctx, c[staleHint].id)
+	if err := rt.Transitive.consensus.SyncState(c[staleHint].id, staleHint); err != nil {
+		t.Fatalf("hint: %v", err)
+	}
+	old := c[997]
+	// A vote that outran the block is parked; settling the block must clear it.
+	rt.Transitive.handleVote(Vote{BlockID: old.id, NodeID: vs.nodeID(2), Accept: true})
+	rt.Transitive.mu.RLock()
+	pre := len(rt.Transitive.bufferedVotes[old.id])
+	rt.Transitive.mu.RUnlock()
+	if pre == 0 {
+		t.Fatalf("precondition: the early vote was not parked")
+	}
+	if err := rt.AcceptCatchupBlock(ctx, old.bytes, catchupCertFor(t, vs, chainID, old, []int{0, 1, 2, 3}, 4)); err != nil {
+		t.Fatalf("stale: %v", err)
+	}
+	rt.Transitive.mu.RLock()
+	_, settled := rt.Transitive.finalizedByCert[old.id]
+	rt.Transitive.mu.RUnlock()
+	if !settled {
+		t.Fatalf("the settled stale block is not recorded in finalizedByCert")
+	}
+	rt.Transitive.handleVote(Vote{BlockID: old.id, NodeID: vs.nodeID(1), Accept: true})
+	rt.Transitive.mu.RLock()
+	parked := len(rt.Transitive.bufferedVotes[old.id])
+	rt.Transitive.mu.RUnlock()
+	if parked != 0 {
+		t.Fatalf("vote on a settled block was parked (%d)", parked)
+	}
+}
