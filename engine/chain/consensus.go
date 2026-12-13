@@ -62,6 +62,8 @@ type ChainConsensus struct {
 	k     int // Sample size
 	alpha int // Quorum size
 	beta  int // Decision threshold
+	// stakeRejects: a rejection is decided by the engine's stake judgement, not the α count.
+	stakeRejects bool
 
 	// State
 	blocks map[ids.ID]*Block
@@ -571,6 +573,25 @@ func (c *ChainConsensus) K() int {
 	return c.k
 }
 
+// SetStakeRejects makes a rejection stake-decided: the α reject count alone no longer marks a
+// block rejected or drops it from the build tips; MarkRejected does, once the engine has
+// judged the rejecting stake. Called once at construction.
+func (c *ChainConsensus) SetStakeRejects(on bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.stakeRejects = on
+}
+
+// MarkRejected rejects a tracked block and drops it from the build tips.
+func (c *ChainConsensus) MarkRejected(blockID ids.ID) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if b, ok := c.blocks[blockID]; ok && !b.committed {
+		b.rejected = true
+		delete(c.tips, blockID)
+	}
+}
+
 // Reclamp updates the committee sample size k and quorum alpha to track a changed live
 // validator set. The committee is otherwise fixed at NewChainConsensus (the construction-time
 // bftCommittee clamp); without a re-clamp a chain that launched single-validator would keep k
@@ -580,8 +601,9 @@ func (c *ChainConsensus) K() int {
 // a real k=N quorum. That is the failure mode on the path from one validator to many. beta (the
 // confidence threshold) is committee-size-independent and is left unchanged. A degenerate update
 // (k<1, alpha<1, or alpha>k) is ignored so a mis-derived call can never open a sub-quorum. The
-// engine only ever calls this to move the committee up toward the live count
-// (reclampCommitteeLocked, up-only), so a transient low read can never shrink the quorum here.
+// engine calls this to move the committee up toward the live count (no stake source) or to the
+// signing set at a verified epoch, up or down (reclampToVerifiedEpochLocked); a live-count read
+// alone never shrinks the quorum.
 //
 // It also refuses any α BELOW the Byzantine safety floor for the new k
 // (config.BFTQuorumFloor — the same bound Parameters.Valid enforces at config time).

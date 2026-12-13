@@ -135,13 +135,13 @@ func (d *Detector) CheckVote(validatorID ids.NodeID, height uint64, blockID ids.
 		return nil
 	}
 
-	// Same block ID is not equivocation (duplicate vote)
-	if prev.BlockID == blockID {
+	// The same decision on the same block is a duplicate; the opposite decision is not.
+	if prev.BlockID == blockID && prev.Accept == accept {
 		return nil
 	}
 
 	// Different block at same height = equivocation
-	proof := fmt.Appendf(nil, "height=%d vote1=%s vote2=%s", height, prev.BlockID, blockID)
+	proof := fmt.Appendf(nil, "height=%d vote1=%s/%t vote2=%s/%t", height, prev.BlockID, prev.Accept, blockID, accept)
 	return &Evidence{
 		Type:        DoubleVote,
 		ValidatorID: validatorID,

@@ -202,7 +202,7 @@ func (c *ChainConsensus) ProcessVote(ctx context.Context, blockID ids.ID, voter 
 	}
 
 	// Check if rejection quorum is reached (reject votes >= alpha)
-	if block.rejectVotes() >= c.alpha {
+	if !c.stakeRejects && block.rejectVotes() >= c.alpha {
 		block.rejected = true
 		// Remove from tips since this block is rejected
 		delete(c.tips, blockID)
@@ -231,7 +231,7 @@ func (c *ChainConsensus) Poll(ctx context.Context, responses map[ids.ID]int) err
 		}
 
 		// Check if rejection quorum already reached (reject votes >= alpha)
-		if block.rejectVotes() >= c.alpha {
+		if !c.stakeRejects && block.rejectVotes() >= c.alpha {
 			block.rejected = true
 			delete(c.tips, blockID)
 			continue

@@ -968,6 +968,9 @@ func NewWithConfig(cfg Config, opts ...Option) *Transitive {
 	for _, opt := range opts {
 		opt(t)
 	}
+	if t.stakeSource != nil {
+		t.consensus.SetStakeRejects(true)
+	}
 
 	if t.log == nil {
 		t.log = log.Noop()
@@ -2252,6 +2255,9 @@ func (t *Transitive) rejectFinalLocked(pending *PendingBlock) bool {
 	}
 	var rej uint64
 	for voter := range pending.rejectVoters {
+		if _, signedBoth := pending.acceptVoters[voter]; signedBoth {
+			continue // a signer on both sides is equivocating, not rejecting
+		}
 		rej += t.stakeSource.Weight(voter, epoch)
 	}
 	return total-min(rej, total) <= config.TwoThirdsStakeFloor(total)
@@ -2390,6 +2396,7 @@ func (t *Transitive) handleVote(vote Vote) {
 
 	accept := vote.Accept
 	var voteCount int
+	var stakeReject bool
 	if accept {
 		// ONE VOTE PER VALIDATOR. A repeat from a voter already counted is not an
 		// error and not evidence of anything — polls are re-solicited and a peer
@@ -2418,11 +2425,15 @@ func (t *Transitive) handleVote(vote Vote) {
 			pending.rejectVoters[vote.NodeID] = struct{}{}
 			pending.RejectCount++
 		}
+		stakeReject = t.stakeSource != nil && pending.RejectCount >= t.consensus.Alpha() && t.rejectFinalLocked(pending)
 	}
 	t.mu.Unlock()
 
 	if err := t.consensus.ProcessVote(ctx, vote.BlockID, vote.NodeID, accept); err != nil {
 		return
+	}
+	if stakeReject {
+		t.consensus.MarkRejected(vote.BlockID)
 	}
 	_ = t.consensus.Poll(ctx, map[ids.ID]int{vote.BlockID: voteCount})
 
@@ -3712,11 +3723,11 @@ func (t *Transitive) assembleVerifiedCertLocked(pending *PendingBlock, blockID i
 // token exists ONLY for K==1 and can never arise for K>1 (TryAccept's K>1 branch never
 // calls here).
 // reclampCommitteeLocked grows the committee toward the live validator count on a chain with no
-// stake source, and never shrinks it: a transient low count must not lower the quorum. A chain
+// stake source, or whose blocks have carried no verified non-zero epoch, and never shrinks it: a transient low count must not lower the quorum. A chain
 // with a stake source is sized by reclampToVerifiedEpochLocked instead. Caller holds t.mu.
 func (t *Transitive) reclampCommitteeLocked() {
-	if t.liveValidatorCount == nil || t.presetK <= 0 || t.stakeSource != nil {
-		return
+	if t.liveValidatorCount == nil || t.presetK <= 0 || (t.stakeSource != nil && t.committeeEpoch > 0) {
+		return // a verified non-zero epoch owns the committee
 	}
 	// RESOLVED-SET GATE: act only once a block has finalized, so a fresh chain that over-reports
 	// its set before it resolves cannot skip the K==1 inline finalize and wedge at block 0.
@@ -3749,8 +3760,8 @@ func (t *Transitive) reclampCommitteeLocked() {
 // and an unresolved set keeps the committee. The count quorum is liveness only; the stake
 // certificate decides finality. Caller holds t.mu.
 func (t *Transitive) reclampToVerifiedEpochLocked(epoch uint64) {
-	if t.stakeSource == nil || t.presetK <= 0 {
-		return
+	if t.stakeSource == nil || t.presetK <= 0 || epoch == 0 {
+		return // epoch 0 carries no P-chain height: no attested set to size from
 	}
 	if t.committeeEpochSet && epoch <= t.committeeEpoch {
 		return

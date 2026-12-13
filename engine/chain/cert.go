@@ -458,7 +458,8 @@ type StakeSource interface {
 	// and precommit both count distinct signers, so n is the live signing set, not the
 	// sample K and not the membership roll. It is read from the same height-indexed
 	// set as Weight and SignerStake, so the count-quorum and the stake-quorum are over
-	// one identical set. 0 for an unresolved or empty set; the view-change then keeps
+	// one identical set. 0 for an unresolved or empty set, including a height above the local
+	// P-chain tip (the committee resize then ignores that epoch); the view-change then keeps
 	// the configured committee, guarded by the 2α−n>f bound.
 	SignerCount(height uint64) int
 	// CarriedStake returns the total stake the chain CARRIES at the given height:
