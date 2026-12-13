@@ -163,8 +163,11 @@ type PendingBlock struct {
 	ConsensusBlock *Block
 	VMBlock        block.Block
 	ProposedAt     time.Time
-	VoteCount      int // Accept votes — DISTINCT voters, see acceptVoters
-	Decided        bool
+	// finalizing is set while a verified certificate finalizes the block; a reject committer
+	// skips it. Guarded by Transitive.mu.
+	finalizing bool
+	VoteCount  int // Accept votes — DISTINCT voters, see acceptVoters
+	Decided    bool
 
 	// acceptVoters / rejectVoters make the plain tallies COUNT VALIDATORS, not
 	// arrivals. certVotes has always been a map keyed by NodeID ("de-dup: one
@@ -2223,6 +2226,9 @@ func (t *Transitive) commitRejects(rejected []blockAction) {
 	found := make([]bool, len(rejected))
 	for i, action := range rejected {
 		pending, exists := t.pendingBlocks[action.blockID]
+		if exists && pending.finalizing {
+			continue // a verified certificate is finalizing it; never Reject what is being Accept'd
+		}
 		if exists && !t.consensus.RejectCommitted(action.blockID) && !t.consensus.IsRejected(action.blockID) {
 			continue // lifted since it was classified (count mode re-judges nowhere else)
 		}
@@ -3952,7 +3958,9 @@ func (t *Transitive) acceptWithCertCore(ctx context.Context, blockID ids.ID, cer
 	// Fast idempotent out: an already-decided (or untracked) block needs no
 	// re-finalize. FinalizeBranch is itself idempotent, but skipping it avoids the
 	// consensus lock on the hot re-delivery path.
-	t.mu.RLock()
+	// Claiming the pending block and the exists/decided check are one step under t.mu: a
+	// reject committer skips a claimed block, so a finalize and a Reject never both run on it.
+	t.mu.Lock()
 	pending, exists := t.pendingBlocks[blockID]
 	decided := exists && pending.Decided
 	// Capture the block's P-chain EPOCH now, while the pending block still exists — the Nova
@@ -3962,11 +3970,19 @@ func (t *Transitive) acceptWithCertCore(ctx context.Context, blockID ids.ID, cer
 	if exists && pending != nil {
 		quasarEpoch = t.epochHeightLocked(pending)
 	}
-	t.mu.RUnlock()
+	if exists && !decided {
+		pending.finalizing = true
+		defer func() {
+			t.mu.Lock()
+			pending.finalizing = false
+			t.mu.Unlock()
+		}()
+	}
+	t.mu.Unlock()
 	// The certificate is verified (VerifiedQuorumCert), so a ⅔ finality proof for a block this
 	// node rejected locally overrides the local reject.
-	if pos := cert.Cert().Position; pos.BlockID == blockID && t.consensus.RejectCommitted(blockID) {
-		t.overrideCommittedReject(blockID, pos.Height)
+	if t.consensus.RejectCommitted(blockID) {
+		t.overrideCommittedReject(blockID, cert.Cert(), true)
 	}
 	if !exists || decided {
 		return nil
@@ -5180,9 +5196,26 @@ func newConsensusBlock(blk block.Block) *Block {
 
 // overrideCommittedReject lets a verified ⅔ certificate undo this node's own committed
 // reject: the network finalized the block, and a node that kept its local reject would never
-// follow it. Finality still goes through the usual gates; this only lets the block be tracked
-// and finalized again. The VM was told Reject earlier, so Accept follows Reject for it once.
-func (t *Transitive) overrideCommittedReject(blockID ids.ID, height uint64) {
+// follow it. The outer block id is the one part of a position no signature covers, so the
+// certificate must attest THIS block: same canonical, height and validator-set root as the
+// block this node rejected, and (unless the caller already verified it) a verifying
+// certificate at the block's own epoch. Finality still goes through the usual gates; this only
+// lets the block be tracked and finalized again.
+func (t *Transitive) overrideCommittedReject(blockID ids.ID, cert *QuorumCert, verified bool) {
+	canonical, height, epoch, ok := t.consensus.RejectedInfo(blockID)
+	if !ok || cert == nil || cert.Position.BlockID != blockID ||
+		cert.Position.Height != height || certCanonical(cert) != canonical {
+		return
+	}
+	t.mu.RLock()
+	roots := t.setRootSource
+	t.mu.RUnlock()
+	if roots != nil && roots.ValidatorSetRoot(epoch) != cert.Position.ValidatorSetRoot {
+		return
+	}
+	if !verified && t.verifyCert(cert, epoch) != nil {
+		return
+	}
 	if !t.consensus.ClearReject(blockID) {
 		return
 	}

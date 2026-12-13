@@ -570,7 +570,10 @@ func (rt *Runtime) AcceptCatchupBlock(ctx context.Context, blockBytes, certBytes
 	// block down to the tip and defers on the first gap, so every cert above that hole
 	// is refused, however many blocks were tracked.
 	held := false
-	if h, herr := rt.config.VM.GetBlock(ctx, blk.ID()); herr == nil && h != nil {
+	// A block this node rejected is never reused from the VM: its object was told Reject, which
+	// a VM may make final, so the freshly parsed copy is verified and accepted instead.
+	if h, herr := rt.config.VM.GetBlock(ctx, blk.ID()); herr == nil && h != nil &&
+		!rt.Transitive.consensus.RejectCommitted(blk.ID()) {
 		blk, held = h, true
 	}
 
@@ -717,12 +720,12 @@ func (rt *Runtime) trackVerifiedForCatchup(ctx context.Context, blk block.Block,
 	// A block this node rejected is tracked again only when the certificate riding with it
 	// verifies: the same predicate (verifyCert) that gates finality.
 	if rt.Transitive.consensus.RejectCommitted(blockID) {
-		cert, err := UnmarshalQuorumCert(certBytes)
-		if err != nil || cert.Position.BlockID != blockID ||
-			rt.Transitive.verifyCert(cert, pChainHeightOf(blk)) != nil {
+		if cert, err := UnmarshalQuorumCert(certBytes); err == nil {
+			rt.Transitive.overrideCommittedReject(blockID, cert, false)
+		}
+		if rt.Transitive.consensus.RejectCommitted(blockID) {
 			return
 		}
-		rt.Transitive.overrideCommittedReject(blockID, cert.Position.Height)
 	}
 	consensusBlock := &Block{
 		id:           blockID,

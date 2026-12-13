@@ -634,6 +634,19 @@ func (c *ChainConsensus) CommitReject(blockID ids.ID) {
 	delete(c.tips, blockID)
 }
 
+// RejectedInfo names what a committed-rejected block is: its canonical identity, height and
+// P-chain epoch, as this node verified it. A certificate may override the reject only if it
+// attests exactly this block.
+func (c *ChainConsensus) RejectedInfo(blockID ids.ID) (canonical ids.ID, height, epoch uint64, ok bool) {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	b, found := c.blocks[blockID]
+	if !found || !b.rejectFinal {
+		return ids.Empty, 0, 0, false
+	}
+	return b.canonicalRep(), b.height, b.pChainHeight, true
+}
+
 // ClearReject withdraws a committed rejection so the block can be tracked and finalized again.
 // The caller holds a verified ⅔ certificate for the block. It reports whether one was cleared.
 func (c *ChainConsensus) ClearReject(blockID ids.ID) bool {

@@ -5,10 +5,12 @@ package chain
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
 	"github.com/luxfi/consensus/core/slashing"
+	"github.com/luxfi/consensus/engine/chain/block"
 	"github.com/luxfi/ids"
 	"github.com/luxfi/log"
 )
@@ -305,6 +307,12 @@ func TestVerifiedCertOverridesCommittedRejectCatchup(t *testing.T) {
 
 	good := canonicalCert(t, vs, chainID, id, ids.Empty, id, ids.Empty, 1, 0, 4)
 	rt.trackVerifiedForCatchup(context.Background(), blk, good)
+	e.mu.RLock()
+	_, tracked = e.pendingBlocks[id]
+	e.mu.RUnlock()
+	if !tracked {
+		t.Fatal("a verifying cert did not re-track the block")
+	}
 	if !rt.HandleIncomingCert(good) {
 		t.Fatal("the verified cert did not finalize the re-tracked block")
 	}
@@ -401,5 +409,182 @@ func TestAssembledCertOverridesCommittedReject(t *testing.T) {
 	}
 	if blk.AcceptCalled() != 1 || overrides(rt) != 1 {
 		t.Fatalf("accept=%d overrides=%d, want 1/1", blk.AcceptCalled(), overrides(rt))
+	}
+}
+
+// A cert whose outer id was re-pointed at the rejected block R, signed over another block, never
+// overrides R's reject (the outer id is the one part of a position no signature covers).
+func TestRepointedCertDoesNotOverrideLive(t *testing.T) {
+	rt, vs, chainID := certRig(t)
+	e := rt.Transitive
+	innerR, outerR := ids.GenerateTestID(), ids.GenerateTestID()
+	trackEnvelope(rt, outerR, ids.Empty, innerR, ids.Empty, 1, 0)
+	e.consensus.CommitReject(outerR)
+	e.mu.Lock()
+	delete(e.pendingBlocks, outerR)
+	e.mu.Unlock()
+	for _, c := range []struct {
+		name   string
+		inner  ids.ID
+		height uint64
+	}{{"other canonical, other height", ids.GenerateTestID(), 7}, {"other canonical, same height", ids.GenerateTestID(), 1}} {
+		rt.HandleIncomingCert(canonicalCert(t, vs, chainID, outerR, ids.Empty, c.inner, ids.Empty, c.height, 0, 4))
+		if overrides(rt) != 0 || !e.consensus.RejectCommitted(outerR) {
+			t.Fatalf("%s: a re-pointed cert overrode the reject", c.name)
+		}
+	}
+	rt.HandleIncomingCert(canonicalCert(t, vs, chainID, outerR, ids.Empty, innerR, ids.Empty, 2, 0, 4))
+	if overrides(rt) != 0 {
+		t.Fatal("right canonical at the wrong height overrode the reject")
+	}
+}
+
+func TestRepointedCertDoesNotOverrideCatchup(t *testing.T) {
+	rt, vs, chainID := certRig(t)
+	e := rt.Transitive
+	id := ids.GenerateTestID()
+	blk := &verifyOnceBlock{id: id, height: 1, timestamp: time.Now(), bytes: id[:]}
+	_ = e.consensus.AddBlock(context.Background(), &Block{id: id, height: 1})
+	e.consensus.CommitReject(id)
+	for _, forged := range [][]byte{
+		canonicalCert(t, vs, chainID, id, ids.Empty, ids.GenerateTestID(), ids.Empty, 9, 0, 4),
+		canonicalCert(t, vs, chainID, id, ids.Empty, ids.GenerateTestID(), ids.Empty, 1, 0, 4),
+		canonicalCert(t, vs, chainID, ids.GenerateTestID(), ids.Empty, id, ids.Empty, 1, 0, 4),
+	} {
+		rt.trackVerifiedForCatchup(context.Background(), blk, forged)
+		e.mu.RLock()
+		_, tracked := e.pendingBlocks[id]
+		e.mu.RUnlock()
+		if tracked || overrides(rt) != 0 || !e.consensus.RejectCommitted(id) {
+			t.Fatalf("a re-pointed cert re-tracked or overrode (tracked=%v overrides=%d)", tracked, overrides(rt))
+		}
+	}
+}
+
+// A forged override cannot reopen a committed reject, so the block is never Reject'd twice.
+func TestForgedOverrideDoesNotDoubleReject(t *testing.T) {
+	r := countSlashRig(t)
+	rt := &Runtime{Transitive: r.e, config: NetworkConfig{ChainID: r.e.chainID, Logger: log.Noop()}}
+	blk, id := r.track(0, 2)
+	for _, i := range []int{0, 1, 2, 3} {
+		r.rejectVote(i, id)
+	}
+	r.e.processPendingBlocks()
+	forged := canonicalCert(t, r.vs, r.e.chainID, id, ids.Empty, ids.GenerateTestID(), ids.Empty, 9, 0, 4)
+	rt.trackVerifiedForCatchup(context.Background(), blk, forged)
+	r.e.processPendingBlocks()
+	if blk.RejectCalled() != 1 || r.pending(id) {
+		t.Fatalf("Reject=%d pending=%v", blk.RejectCalled(), r.pending(id))
+	}
+}
+
+// commitRejects and a verified cert finalizing the same block never both act on it: the block is
+// Accept'd (never after a Reject) or Reject'd, and the ledger and VM agree.
+func TestCommitRejectsRacesCertFinalize(t *testing.T) {
+	for it := 0; it < 300; it++ {
+		rt, vs, chainID := certRig(t)
+		e := rt.Transitive
+		inner, outer := ids.GenerateTestID(), ids.GenerateTestID()
+		blk := trackEnvelope(rt, outer, ids.Empty, inner, ids.Empty, 1, 0)
+		e.consensus.mu.Lock()
+		e.consensus.blocks[outer].rejected = true
+		e.consensus.mu.Unlock()
+		cert := canonicalCert(t, vs, chainID, outer, ids.Empty, inner, ids.Empty, 1, 0, 4)
+		done := make(chan struct{}, 2)
+		go func() { e.commitRejects([]blockAction{{blockID: outer, vmBlock: blk}}); done <- struct{}{} }()
+		go func() { rt.HandleIncomingCert(cert); done <- struct{}{} }()
+		<-done
+		<-done
+		_, fin := e.consensus.FinalizedBlockAtHeight(1)
+		if blk.AcceptCalled() > 0 && blk.RejectCalled() > 0 {
+			t.Fatalf("iteration %d: Accept after Reject on one object", it)
+		}
+		if fin && blk.AcceptCalled() == 0 {
+			t.Fatalf("iteration %d: ledger final without VM.Accept", it)
+		}
+		_ = e.Stop(context.Background())
+	}
+}
+
+// ClearReject returns the block to a clean, trackable state.
+func TestClearRejectRestoresState(t *testing.T) {
+	c := NewChainConsensus(5, 4, 2)
+	b := &Block{id: ids.GenerateTestID(), height: 1}
+	_ = c.AddBlock(context.Background(), b)
+	for i := 0; i < 4; i++ {
+		_ = c.ProcessVote(context.Background(), b.id, ids.GenerateTestNodeID(), false)
+	}
+	c.CommitReject(b.id)
+	if !c.ClearReject(b.id) {
+		t.Fatal("a committed reject was not cleared")
+	}
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	if b.rejected || b.rejectFinal || len(b.rejectVoters) != 0 || !c.tips[b.id] {
+		t.Fatalf("rejected=%v final=%v voters=%d tip=%v", b.rejected, b.rejectFinal, len(b.rejectVoters), c.tips[b.id])
+	}
+}
+
+// finalBlock is a VM block whose Accept fails once it was Reject'd: a VM whose Reject is final.
+type finalBlock struct {
+	*verifyOnceBlock
+}
+
+func (b finalBlock) Accept(ctx context.Context) error {
+	if b.RejectCalled() > 0 {
+		return errors.New("rejected block cannot be accepted")
+	}
+	return b.verifyOnceBlock.Accept(ctx)
+}
+
+type finalVM struct {
+	*verifyOnceVM
+	held, parsed block.Block
+}
+
+func (v finalVM) GetBlock(context.Context, ids.ID) (block.Block, error) { return v.held, nil }
+func (v finalVM) ParseBlock(context.Context, []byte) (block.Block, error) {
+	return v.parsed, nil
+}
+func (v finalVM) SetPreference(context.Context, ids.ID) error { return nil }
+
+// Catch-up never reuses the VM's old object for a block this node rejected: a VM whose Reject is
+// final would fail its Accept and halt the height. The freshly parsed copy is accepted instead.
+func TestCatchupOverrideUsesFreshObject(t *testing.T) {
+	rt, vs, chainID := certRig(t)
+	e := rt.Transitive
+	id := ids.GenerateTestID()
+	mk := func() *verifyOnceBlock {
+		return &verifyOnceBlock{id: id, height: 1, timestamp: time.Now(), bytes: id[:]}
+	}
+	old, fresh := mk(), mk()
+	_ = old.Reject(context.Background())
+	_ = e.consensus.AddBlock(context.Background(), &Block{id: id, height: 1})
+	e.consensus.CommitReject(id)
+	rt.config.VM = finalVM{verifyOnceVM: &verifyOnceVM{}, held: finalBlock{old}, parsed: finalBlock{fresh}}
+	cert := canonicalCert(t, vs, chainID, id, ids.Empty, id, ids.Empty, 1, 0, 4)
+	if err := rt.AcceptCatchupBlock(context.Background(), id[:], cert); err != nil {
+		t.Fatalf("catch-up of an overridden block failed: %v", err)
+	}
+	if old.AcceptCalled() != 0 || fresh.AcceptCalled() != 1 || overrides(rt) != 1 {
+		t.Fatalf("old accept=%d fresh accept=%d overrides=%d, want 0/1/1", old.AcceptCalled(), fresh.AcceptCalled(), overrides(rt))
+	}
+}
+
+// A block a verified cert is finalizing is never Reject'd.
+func TestCommitRejectsSkipsFinalizingBlock(t *testing.T) {
+	rt, _, _ := certRig(t)
+	e := rt.Transitive
+	inner, outer := ids.GenerateTestID(), ids.GenerateTestID()
+	blk := trackEnvelope(rt, outer, ids.Empty, inner, ids.Empty, 1, 0)
+	e.consensus.mu.Lock()
+	e.consensus.blocks[outer].rejected = true
+	e.consensus.mu.Unlock()
+	e.mu.Lock()
+	e.pendingBlocks[outer].finalizing = true
+	e.mu.Unlock()
+	e.commitRejects([]blockAction{{blockID: outer, vmBlock: blk}})
+	if blk.RejectCalled() != 0 || e.consensus.RejectCommitted(outer) {
+		t.Fatalf("a finalizing block was Reject'd (Reject=%d)", blk.RejectCalled())
 	}
 }

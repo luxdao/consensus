@@ -387,7 +387,7 @@ func (rt *Runtime) HandleIncomingCert(certBytes []byte) bool {
 	// A verified ⅔ certificate overrides this node's own committed reject of the block, so a
 	// node that rejected locally follows what the network finalized.
 	if t.consensus.RejectCommitted(cert.Position.BlockID) {
-		t.overrideCommittedReject(cert.Position.BlockID, cert.Position.Height)
+		t.overrideCommittedReject(cert.Position.BlockID, cert, false)
 	}
 
 	// The cert is a valid α-of-K finality proof. Finalize the block if we have
