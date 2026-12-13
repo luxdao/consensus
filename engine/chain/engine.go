@@ -825,6 +825,14 @@ type Transitive struct {
 	//     maxCatchupRequested.
 	catchupRequested map[ids.ID]time.Time
 
+	// deferred holds verified certificates waiting on a missing ancestor, keyed by it. Guarded by
+	// deferredMu; see deferCert.
+	deferredMu sync.Mutex
+	deferred   map[ids.ID][]deferredCert
+	redriving  bool
+	// redriveAttempts counts deferred certificates re-run through HandleIncomingCert.
+	redriveAttempts uint64
+
 	// certCatchupRequested rate-limits the STUCK-ROUND cert-catch-up (the one-lagging-
 	// validator freeze fix). Keyed by HEIGHT, not block ID, because that case fetches the
 	// finality CERT for a block we ALREADY hold (tracked, but unfinalizable because the

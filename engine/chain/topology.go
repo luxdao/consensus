@@ -190,6 +190,12 @@ func (rt *Runtime) HandleIncomingVote(from ids.NodeID, blockID ids.ID, voteBytes
 //
 // Returns true iff the block was finalized as a result of this cert.
 func (rt *Runtime) HandleIncomingCert(certBytes []byte) bool {
+	ok := rt.handleIncomingCert(certBytes)
+	rt.redriveDeferred()
+	return ok
+}
+
+func (rt *Runtime) handleIncomingCert(certBytes []byte) bool {
 	cert, err := UnmarshalQuorumCert(certBytes)
 	if err != nil {
 		if !rt.config.Logger.IsZero() {
@@ -481,6 +487,7 @@ func (rt *Runtime) HandleIncomingCert(certBytes []byte) bool {
 		var missingAncestor *AncestorNotTracked
 		if errors.As(err, &missingAncestor) {
 			rt.requestCatchup(missingAncestor.Missing, ids.EmptyNodeID)
+			t.deferCert(missingAncestor.Missing, certBytes)
 		}
 		if !rt.config.Logger.IsZero() {
 			rt.config.Logger.Warn("incoming cert: REFUSED by finality guard (no VM.Accept)",

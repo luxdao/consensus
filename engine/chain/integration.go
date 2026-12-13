@@ -762,6 +762,8 @@ func (rt *Runtime) HandleIncomingBlock(ctx context.Context, blockData []byte, fr
 	if rt.config.VM == nil {
 		return nil, nil
 	}
+	// A tracked block may be the ancestor a deferred certificate waits on.
+	defer rt.redriveDeferred()
 
 	// Parse the block
 	blk, err := rt.config.VM.ParseBlock(ctx, blockData)

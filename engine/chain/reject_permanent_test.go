@@ -6,6 +6,7 @@ package chain
 import (
 	"context"
 	"errors"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -910,9 +911,6 @@ func TestDeferFetchesRejectedAncestorAndRecovers(t *testing.T) {
 	if err := rt.AcceptCatchupBlock(context.Background(), oA[:], canonicalCert(t, vs, chainID, oA, oG, iA, iG, 2, 0, 4)); err != nil {
 		t.Fatalf("delivering the ancestor failed: %v", err)
 	}
-	if !rt.HandleIncomingCert(certC) {
-		t.Fatal("the child cert did not finalize after the ancestor was delivered")
-	}
 	if fresh.AcceptCalled() != 1 || old.AcceptCalled() != 0 || c.AcceptCalled() != 1 {
 		t.Fatalf("fresh A=%d old A=%d C=%d, want 1/0/1", fresh.AcceptCalled(), old.AcceptCalled(), c.AcceptCalled())
 	}
@@ -979,5 +977,115 @@ func TestFailedFinalizeReleasesAncestorClaims(t *testing.T) {
 		if p, ok := e.pendingBlocks[id]; ok && p.finalizing {
 			t.Fatalf("block %s kept its claim after a failed finalize", id)
 		}
+	}
+}
+
+// A certificate deferred on a rejected ancestor finalizes by itself once the ancestor arrives:
+// no manual re-delivery.
+func TestDeferredCertRedrivenWhenAncestorArrives(t *testing.T) {
+	rt, vs, chainID, a, c, id := ancestorRig(t)
+	e := rt.Transitive
+	oA, iA, oC, iC, oG, iG := id[0], id[1], id[2], id[3], id[4], id[5]
+	rc := &recordingCatchup{}
+	e.mu.Lock()
+	e.catchup = rc
+	e.mu.Unlock()
+	rt.config.Catchup = rc
+	if rt.HandleIncomingCert(canonicalCert(t, vs, chainID, oC, oA, iC, iA, 3, 0, 4)) {
+		t.Fatal("finalized over a rejected ancestor")
+	}
+	fresh := &verifyOnceBlock{id: oA, parentID: oG, height: 2, timestamp: time.Now(), bytes: oA[:]}
+	rt.config.VM = finalVM{verifyOnceVM: &verifyOnceVM{}, held: finalBlock{a}, parsed: innerBlock{fresh, iA, iG}}
+	if err := rt.AcceptCatchupBlock(context.Background(), oA[:], canonicalCert(t, vs, chainID, oA, oG, iA, iG, 2, 0, 4)); err != nil {
+		t.Fatalf("delivering the ancestor failed: %v", err)
+	}
+	if _, ok := e.consensus.FinalizedBlockAtHeight(3); !ok || c.AcceptCalled() != 1 || fresh.AcceptCalled() != 1 {
+		t.Fatalf("the deferred cert did not finalize by itself (A=%d C=%d)", fresh.AcceptCalled(), c.AcceptCalled())
+	}
+}
+
+// A held certificate is never trusted: re-driving runs the full verification, so a forged one
+// finalizes nothing and is dropped.
+func TestRedriveVerifiesDeferredCerts(t *testing.T) {
+	rt, vs, chainID, _, c, id := ancestorRig(t)
+	e := rt.Transitive
+	oA, iA, oC, iC := id[0], id[1], id[2], id[3]
+	e.consensus.ClearReject(oA)
+	e.mu.Lock()
+	e.pendingBlocks[oA] = &PendingBlock{ConsensusBlock: &Block{id: oA}, VMBlock: &verifyOnceBlock{id: oA}, ProposedAt: time.Now()}
+	e.mu.Unlock()
+	e.deferCert(oA, canonicalCert(t, vs, chainID, oC, oA, iC, iA, 3, 0, 2)) // sub-quorum
+	rt.redriveDeferred()
+	if _, ok := e.consensus.FinalizedBlockAtHeight(3); ok || c.AcceptCalled() != 0 {
+		t.Fatal("a forged deferred cert finalized")
+	}
+	e.deferredMu.Lock()
+	left := len(e.deferred)
+	e.deferredMu.Unlock()
+	if left != 0 {
+		t.Fatalf("%d deferred certs left after the re-drive", left)
+	}
+}
+
+// The deferred set dedupes by cert hash, caps per ancestor and in total, and expires by TTL.
+func TestDeferredSetBounds(t *testing.T) {
+	e := NewWithConfig(Config{Params: params5()})
+	anc := ids.GenerateTestID()
+	e.deferCert(anc, []byte("one"))
+	e.deferCert(anc, []byte("one"))
+	if n := len(e.deferred[anc]); n != 1 {
+		t.Fatalf("duplicate kept: %d entries", n)
+	}
+	for i := 0; i < 20; i++ {
+		e.deferCert(anc, []byte{byte(i), 1})
+	}
+	if n := len(e.deferred[anc]); n != maxDeferredPerAncestor {
+		t.Fatalf("per-ancestor cap: %d entries, want %d", n, maxDeferredPerAncestor)
+	}
+	for i := 0; i < maxDeferredCerts; i++ {
+		e.deferCert(ids.GenerateTestID(), []byte{byte(i), 2})
+	}
+	total := 0
+	for _, ds := range e.deferred {
+		total += len(ds)
+	}
+	if total > maxDeferredCerts {
+		t.Fatalf("total cap: %d entries, want at most %d", total, maxDeferredCerts)
+	}
+	e.deferredMu.Lock()
+	for k, ds := range e.deferred {
+		for i := range ds {
+			ds[i].at = time.Now().Add(-2 * deferredCertTTL)
+		}
+		e.deferred[k] = ds
+	}
+	e.deferredMu.Unlock()
+	e.deferCert(ids.GenerateTestID(), []byte("fresh"))
+	if len(e.deferred) != 1 {
+		t.Fatalf("expired entries kept: %d ancestors", len(e.deferred))
+	}
+}
+
+// A re-drive pass attempts each stored certificate once and terminates, however the set looks.
+func TestRedriveTerminatesWithOneAttemptPerCert(t *testing.T) {
+	rt, vs, chainID, _, _, id := ancestorRig(t)
+	e := rt.Transitive
+	oA, iA, oC, iC := id[0], id[1], id[2], id[3]
+	e.consensus.ClearReject(oA)
+	e.mu.Lock()
+	e.pendingBlocks[oA] = &PendingBlock{ConsensusBlock: &Block{id: oA}, VMBlock: &verifyOnceBlock{id: oA}, ProposedAt: time.Now()}
+	e.mu.Unlock()
+	for n := 0; n < 3; n++ {
+		e.deferCert(oA, canonicalCert(t, vs, chainID, oC, oA, iC, iA, 3, uint32(n), 2))
+	}
+	done := make(chan struct{})
+	go func() { rt.redriveDeferred(); close(done) }()
+	select {
+	case <-done:
+	case <-time.After(10 * time.Second):
+		t.Fatal("the re-drive did not terminate")
+	}
+	if got := atomic.LoadUint64(&e.redriveAttempts); got != 3 {
+		t.Fatalf("attempts=%d, want one per stored cert (3)", got)
 	}
 }

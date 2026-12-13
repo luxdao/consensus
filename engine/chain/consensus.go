@@ -634,6 +634,14 @@ func (c *ChainConsensus) CommitReject(blockID ids.ID) {
 	delete(c.tips, blockID)
 }
 
+// IsCommitted reports whether the finality ledger accepted the block.
+func (c *ChainConsensus) IsCommitted(blockID ids.ID) bool {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	b, ok := c.blocks[blockID]
+	return ok && b.committed
+}
+
 // EverRejected reports whether this node ever committed a reject for the block, even if a
 // certificate has since overridden it. The VM's object for such a block was told Reject.
 func (c *ChainConsensus) EverRejected(blockID ids.ID) bool {
