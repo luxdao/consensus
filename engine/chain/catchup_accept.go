@@ -697,7 +697,12 @@ func (rt *Runtime) AcceptCatchupBlock(ctx context.Context, blockBytes, certBytes
 	// Finalize through the SOLE audited cert path. It independently decodes and
 	// verifies the cert (α-floor + height gate + VerifyWeighted) and commits via the
 	// per-height guard + AcceptWithCert, or returns false on ANY rejection.
-	if !rt.HandleIncomingCert(certBytes) {
+	if ok, ferr := rt.handleIncomingCertErr(certBytes); !ok {
+		if errors.Is(ferr, ErrAppliedHeadUnreadable) {
+			// The block verified and is tracked; the cert is fine. The fold is deferred
+			// until the applied head is readable — retryable, not a rejected cert.
+			return errors.Join(ErrCatchupDeferred, ferr)
+		}
 		return ErrCatchupCertRejected
 	}
 	return nil

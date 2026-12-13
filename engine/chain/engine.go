@@ -1257,9 +1257,6 @@ func (t *Transitive) markBootstrappedWithoutHint() {
 	t.mu.Lock()
 	t.bootstrapped = true
 	t.mu.Unlock()
-	if t.consensus != nil {
-		t.consensus.markBootstrapped()
-	}
 }
 
 // HealthCheck returns health stats.

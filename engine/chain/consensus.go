@@ -73,9 +73,6 @@ type ChainConsensus struct {
 	// what this process has seen. Set once at construction; see blocksAncestry.at.
 	recall func(ids.ID) (*Block, bool)
 
-	// Consensus tracking
-	bootstrapped bool
-
 	// ledger is the committed NOVA finality VALUE — the append-only prefix of accepted
 	// history (ledger.go), the one source of truth for which block is LOCALLY ACCEPTED at
 	// each height. It is only ever REPLACED WHOLE, never poked field-by-field, so there is
@@ -326,9 +323,6 @@ func (c *ChainConsensus) SyncState(lastAcceptedID ids.ID, height uint64) error {
 		c.ledger = FinalityLedger{}
 	}
 
-	// Mark as bootstrapped so new blocks can be proposed
-	c.bootstrapped = true
-
 	// Update tips - the synced block is now the only tip
 	c.tips = make(map[ids.ID]bool)
 	if lastAcceptedID != ids.Empty {
@@ -342,14 +336,6 @@ func (c *ChainConsensus) SyncState(lastAcceptedID ids.ID, height uint64) error {
 		}
 	}
 	return nil
-}
-
-// markBootstrapped marks the engine bootstrapped without importing a hint or touching
-// finality.
-func (c *ChainConsensus) markBootstrapped() {
-	c.mu.Lock()
-	c.bootstrapped = true
-	c.mu.Unlock()
 }
 
 // GetFinalizedTip returns the BUILD ANCHOR — the certified finalized tip (outer

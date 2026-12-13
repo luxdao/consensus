@@ -363,8 +363,9 @@ func TestStaleCert_UnreadableHeadFailsClosed(t *testing.T) {
 			} else {
 				vm.failLast.Store(true)
 			}
-			if err := rt.AcceptCatchupBlock(ctx, old.bytes, catchupCertFor(t, vs, chainID, old, []int{0, 1, 2, 3}, 4)); err == nil {
-				t.Fatalf("a fold with an unreadable applied head must be deferred")
+			err := rt.AcceptCatchupBlock(ctx, old.bytes, catchupCertFor(t, vs, chainID, old, []int{0, 1, 2, 3}, 4))
+			if !errors.Is(err, ErrCatchupDeferred) || !errors.Is(err, ErrAppliedHeadUnreadable) || errors.Is(err, ErrCatchupCertRejected) {
+				t.Fatalf("an unreadable applied head must defer (not reject): %v", err)
 			}
 			if fh, set := rt.Transitive.consensus.GetFinalizedHeight(); set {
 				t.Fatalf("seeded blind at %d with an unreadable head", fh)
@@ -441,8 +442,8 @@ func TestStaleCert_OnImportCompleteUnreadableHeadRecordsNoHint(t *testing.T) {
 	}
 
 	old, n := c[997], c[staleHint+1]
-	if err := rt.AcceptCatchupBlock(ctx, old.bytes, catchupCertFor(t, vs, chainID, old, []int{0, 1, 2, 3}, 4)); err == nil {
-		t.Fatalf("fold with an unreadable head must be deferred")
+	if err := rt.AcceptCatchupBlock(ctx, old.bytes, catchupCertFor(t, vs, chainID, old, []int{0, 1, 2, 3}, 4)); !errors.Is(err, ErrCatchupDeferred) {
+		t.Fatalf("fold with an unreadable head must defer: %v", err)
 	}
 	if _, set := rt.Transitive.consensus.GetFinalizedHeight(); set {
 		t.Fatalf("seeded with an unreadable head")
