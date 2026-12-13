@@ -5,6 +5,7 @@ package chain
 
 import (
 	"context"
+	"fmt"
 	"sync"
 	"time"
 
@@ -1339,9 +1340,12 @@ func SyncStateFromVM(ctx context.Context, vm BlockBuilder, consensus *Transitive
 	var height uint64
 	if lastAcceptedID != ids.Empty {
 		blk, err := vm.GetBlock(ctx, lastAcceptedID)
-		if err == nil {
-			height = blk.Height()
+		if err != nil {
+			// Never record a hint at height 0 for a head we cannot read: it would make the
+			// stale-cert guard inert. Fail closed.
+			return lastAcceptedID, 0, fmt.Errorf("%w: block %s: %v", ErrAppliedHeadUnreadable, lastAcceptedID, err)
 		}
+		height = blk.Height()
 	}
 
 	// Set preference (non-fatal if this fails)

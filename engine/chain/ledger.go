@@ -54,6 +54,11 @@ var (
 	// NOT the finalized tip (a losing/pruned sibling branch). Under <⅓ Byzantine this
 	// can only happen for a branch the network did not finalize; finalizing it would
 	// branch finalized history, so it is refused.
+	// ErrAppliedHeadUnreadable: the VM names an applied head this node cannot read, so the
+	// first fold has no anchor to walk up from. Folding anyway would seed blind at the
+	// cert's own height; the fold is deferred instead (retryable).
+	ErrAppliedHeadUnreadable = errors.New("chain: the VM's applied head is unreadable — fold deferred, not seeded blind")
+
 	ErrConflictsWithFinalizedBranch = errors.New("chain: cert-selected block does not extend the finalized frontier (it descends from a losing/pruned sibling branch)")
 
 	// ErrAncestorNotTracked: the path from the finalized tip up to the cert-selected
@@ -251,6 +256,10 @@ type Plan struct {
 	// gap block. Carrying it here lets the recovery index record the true height.
 	AcceptHeights []uint64
 	Reject        []ids.ID
+	// Stale marks a cert strictly below the applied head on an unset ledger: it finalized
+	// nothing new and seeded nothing. The engine still files its serving cert and settles
+	// the tracked block, but accepts and counts nothing.
+	Stale bool
 }
 
 // Finalize is THE finality function: a pure fold of a Cert into the ledger. No
@@ -314,7 +323,7 @@ func Finalize(led FinalityLedger, cert Cert, dag Ancestry) (FinalityLedger, Plan
 		// deferred forever (settledHeight = min(ledger, applied)). Decline it and leave the
 		// ledger unset; the first cert at or above the head seeds by walking up from it.
 		if led.hasHint && cert.Height < led.hintHeight {
-			return led, Plan{}, nil
+			return led, Plan{Stale: true}, nil
 		}
 		var seeded FinalityLedger
 		var plan Plan
@@ -343,10 +352,10 @@ func Finalize(led FinalityLedger, cert Cert, dag Ancestry) (FinalityLedger, Plan
 			plan = Plan{Accept: []ids.ID{cert.Block}, AcceptHeights: []uint64{cert.Height}}
 		}
 		// Seeding certified history never discards the recovery hint. BuildAnchor is the
-		// HIGHER of {certified tip, recovery hint}; a cert at or below the applied head — a
-		// replayed historical cert — seeds certified history UNDER that head, and dropping
-		// the hint here would send the build anchor back to the old height and demand a
-		// tracked ancestry across every height between. The hint rides along exactly as
+		// HIGHER of {certified tip, recovery hint}; a cert AT the applied head (the only cert
+		// that seeds at or under it — a stale one below it is declined above) seeds certified
+		// history at that head, and dropping the hint here would let a differing canonical at
+		// the same height send the build anchor off the applied head. The hint rides along exactly as
 		// clone() carries it through every later fold, and BuildAnchor stops preferring it
 		// on its own once certified history rises past it.
 		if led.hasHint {

@@ -14,7 +14,12 @@ package chain
 
 import (
 	"context"
+	"errors"
+	"fmt"
+	"sync/atomic"
 	"testing"
+
+	"github.com/luxfi/consensus/engine/chain/block"
 
 	"github.com/luxfi/ids"
 )
@@ -43,8 +48,8 @@ func TestStaleCert_BelowHintDoesNotSeed(t *testing.T) {
 	if _, set := next.Height(); set {
 		t.Fatalf("a cert below the applied head seeded the ledger")
 	}
-	if len(plan.Accept) != 0 || len(plan.Reject) != 0 {
-		t.Fatalf("stale cert produced a plan: %+v", plan)
+	if len(plan.Accept) != 0 || len(plan.Reject) != 0 || !plan.Stale {
+		t.Fatalf("stale cert must yield an empty Stale plan: %+v", plan)
 	}
 	if !next.hasHint || next.hintHeight != staleHint || next.hint != head {
 		t.Fatalf("hint lost: %+v", next)
@@ -101,8 +106,8 @@ func TestStaleCert_AtHintStillSeeds(t *testing.T) {
 	if h, set := next.Height(); !set || h != staleHint {
 		t.Fatalf("ledger at (%d,%v), want %d", h, set, staleHint)
 	}
-	if len(plan.Accept) != 1 || plan.Accept[0] != other {
-		t.Fatalf("plan accepts %v", plan.Accept)
+	if len(plan.Accept) != 1 || plan.Accept[0] != other || plan.Stale {
+		t.Fatalf("plan accepts %v stale=%v", plan.Accept, plan.Stale)
 	}
 }
 
@@ -232,5 +237,183 @@ func TestStaleCert_LiveLane(t *testing.T) {
 	}
 	if fh, set := rt.Transitive.consensus.GetFinalizedHeight(); !set || fh != staleHint+1 {
 		t.Fatalf("ledger at (%d,%v), want %d", fh, set, staleHint+1)
+	}
+}
+
+// linkedChain registers blocks lo..hi, each the child of the last, and returns them by height.
+func linkedChain(vm *catchupVM, lo, hi uint64) map[uint64]*verifyOnceBlock {
+	out := map[uint64]*verifyOnceBlock{}
+	parent := ids.Empty
+	for h := lo; h <= hi; h++ {
+		b := newTestBlock(h, parent, fmt.Sprintf("chain@%d", h))
+		vm.register(b)
+		out[h] = b
+		parent = b.id
+	}
+	return out
+}
+
+// Real linkage: the stale block is an ANCESTOR of the applied head. The decline must not
+// depend on the stale block being unrelated to the head.
+func TestStaleCert_AncestorOfTheHead(t *testing.T) {
+	vs := newTestValidatorSet(5)
+	base := newCatchupVM()
+	vm := &advancingVM{catchupVM: base}
+	rt, chainID, _ := newCatchupRuntime(t, vs, 0, vm)
+	ctx := context.Background()
+
+	c := linkedChain(base, 995, 1001)
+	head := c[staleHint]
+	_ = vm.SetPreference(ctx, head.id)
+	if err := rt.Transitive.consensus.SyncState(head.id, staleHint); err != nil {
+		t.Fatalf("hint: %v", err)
+	}
+	for _, h := range []uint64{996, 998, 999} {
+		o := c[h]
+		if err := rt.AcceptCatchupBlock(ctx, o.bytes, catchupCertFor(t, vs, chainID, o, []int{0, 1, 2, 3}, 4)); err != nil {
+			t.Fatalf("stale ancestor %d: %v", h, err)
+		}
+		if _, set := rt.Transitive.consensus.GetFinalizedHeight(); set {
+			t.Fatalf("stale ancestor %d seeded the ledger", h)
+		}
+	}
+	n := c[staleHint+1]
+	if err := rt.AcceptCatchupBlock(ctx, n.bytes, catchupCertFor(t, vs, chainID, n, []int{0, 1, 2, 3}, 4)); err != nil {
+		t.Fatalf("N+1: %v", err)
+	}
+	if fh, set := rt.Transitive.consensus.GetFinalizedHeight(); !set || fh != staleHint+1 {
+		t.Fatalf("ledger at (%d,%v), want %d", fh, set, staleHint+1)
+	}
+	if n.AcceptCalled() != 1 {
+		t.Fatalf("N+1 accepted %d times", n.AcceptCalled())
+	}
+}
+
+// A declined cert is still FILED and served, and the tracked block is settled.
+func TestStaleCert_StillServedAndSettled(t *testing.T) {
+	vs := newTestValidatorSet(5)
+	base := newCatchupVM()
+	vm := &advancingVM{catchupVM: base}
+	rt, chainID, _ := newCatchupRuntime(t, vs, 0, vm)
+	ctx := context.Background()
+
+	c := linkedChain(base, 995, 1000)
+	_ = vm.SetPreference(ctx, c[staleHint].id)
+	if err := rt.Transitive.consensus.SyncState(c[staleHint].id, staleHint); err != nil {
+		t.Fatalf("hint: %v", err)
+	}
+	old := c[997]
+	cert := catchupCertFor(t, vs, chainID, old, []int{0, 1, 2, 3}, 4)
+	if err := rt.AcceptCatchupBlock(ctx, old.bytes, cert); err != nil {
+		t.Fatalf("stale: %v", err)
+	}
+	got, ok := rt.Transitive.CertForBlock(old)
+	if !ok || len(got) == 0 {
+		t.Fatalf("a declined stale cert is not served")
+	}
+	rt.Transitive.mu.RLock()
+	_, pending := rt.Transitive.pendingBlocks[old.id]
+	rt.Transitive.mu.RUnlock()
+	if pending {
+		t.Fatalf("the stale block leaked in pendingBlocks")
+	}
+	if old.AcceptCalled() != 0 {
+		t.Fatalf("stale block was re-accepted %d times", old.AcceptCalled())
+	}
+}
+
+// failingHeadVM makes the applied head unreadable, as proposervm's dangling-anchor state does.
+type failingHeadVM struct {
+	*advancingVM
+	failGet, failLast atomic.Bool
+}
+
+func (f *failingHeadVM) LastAccepted(ctx context.Context) (ids.ID, error) {
+	if f.failLast.Load() {
+		return ids.Empty, errors.New("dangling anchor")
+	}
+	return f.advancingVM.LastAccepted(ctx)
+}
+
+func (f *failingHeadVM) GetBlock(ctx context.Context, id ids.ID) (block.Block, error) {
+	if f.failGet.Load() {
+		if h, err := f.advancingVM.LastAccepted(ctx); err == nil && h == id {
+			return nil, errors.New("dangling anchor")
+		}
+	}
+	return f.advancingVM.GetBlock(ctx, id)
+}
+
+// An unreadable applied head must defer the fold, never seed blind at the cert's height.
+func TestStaleCert_UnreadableHeadFailsClosed(t *testing.T) {
+	for _, mode := range []string{"getblock", "lastaccepted"} {
+		t.Run(mode, func(t *testing.T) {
+			vs := newTestValidatorSet(5)
+			base := newCatchupVM()
+			vm := &failingHeadVM{advancingVM: &advancingVM{catchupVM: base}}
+			rt, chainID, _ := newCatchupRuntime(t, vs, 0, vm)
+			ctx := context.Background()
+
+			c := linkedChain(base, 995, 1001)
+			_ = vm.SetPreference(ctx, c[staleHint].id)
+			// No SyncState: the first fold must read the head itself.
+			old, n := c[997], c[staleHint+1]
+			if mode == "getblock" {
+				vm.failGet.Store(true)
+			} else {
+				vm.failLast.Store(true)
+			}
+			if err := rt.AcceptCatchupBlock(ctx, old.bytes, catchupCertFor(t, vs, chainID, old, []int{0, 1, 2, 3}, 4)); err == nil {
+				t.Fatalf("a fold with an unreadable applied head must be deferred")
+			}
+			if fh, set := rt.Transitive.consensus.GetFinalizedHeight(); set {
+				t.Fatalf("seeded blind at %d with an unreadable head", fh)
+			}
+			if old.AcceptCalled() != 0 {
+				t.Fatalf("stale block applied")
+			}
+			// Readable again: the same node recovers and advances.
+			vm.failGet.Store(false)
+			vm.failLast.Store(false)
+			if err := rt.AcceptCatchupBlock(ctx, n.bytes, catchupCertFor(t, vs, chainID, n, []int{0, 1, 2, 3}, 4)); err != nil {
+				t.Fatalf("N+1 once readable: %v", err)
+			}
+			if fh, set := rt.Transitive.consensus.GetFinalizedHeight(); !set || fh != staleHint+1 {
+				t.Fatalf("ledger at (%d,%v), want %d", fh, set, staleHint+1)
+			}
+		})
+	}
+}
+
+// A VM that names NO block is a genuine genesis: the first cert seeds at its own height.
+func TestStaleCert_GenesisVMStillSeeds(t *testing.T) {
+	vs := newTestValidatorSet(5)
+	base := newCatchupVM()
+	vm := &advancingVM{catchupVM: base}
+	rt, chainID, _ := newCatchupRuntime(t, vs, 0, vm)
+	b := newTestBlock(1, ids.Empty, "genesis-child")
+	base.register(b)
+	if err := rt.AcceptCatchupBlock(context.Background(), b.bytes, catchupCertFor(t, vs, chainID, b, []int{0, 1, 2, 3}, 4)); err != nil {
+		t.Fatalf("genesis seed: %v", err)
+	}
+	if fh, set := rt.Transitive.consensus.GetFinalizedHeight(); !set || fh != 1 {
+		t.Fatalf("ledger at (%d,%v), want 1", fh, set)
+	}
+}
+
+// SyncStateFromVM must not record a hint at height 0 for a head it cannot read.
+func TestSyncStateFromVM_UnreadableHeadIsAnError(t *testing.T) {
+	vs := newTestValidatorSet(5)
+	base := newCatchupVM()
+	vm := &failingHeadVM{advancingVM: &advancingVM{catchupVM: base}}
+	rt, _, _ := newCatchupRuntime(t, vs, 0, vm)
+	c := linkedChain(base, 999, 1000)
+	_ = vm.SetPreference(context.Background(), c[staleHint].id)
+	vm.failGet.Store(true)
+	if _, _, err := SyncStateFromVM(context.Background(), vm, rt.Transitive); !errors.Is(err, ErrAppliedHeadUnreadable) {
+		t.Fatalf("err = %v, want ErrAppliedHeadUnreadable", err)
+	}
+	if rt.Transitive.consensus.HasHint() {
+		t.Fatalf("a hint was recorded for an unreadable head")
 	}
 }

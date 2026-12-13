@@ -667,12 +667,13 @@ func (rt *Runtime) AcceptCatchupBlock(ctx context.Context, blockBytes, certBytes
 		}
 	}
 	// LEDGER UNSET (fresh process / post-restart, before the first fold of this session)
-	// is deliberately NOT special-cased here. The seed-anchor invariant — the ledger may
-	// not seed above the VM's applied head — lives in ONE place, acceptWithCertCore (see
-	// ErrSeedAboveAppliedHead), through which this path funnels via HandleIncomingCert
-	// below. A tip cert on an unset ledger is verified+tracked here (harmless — the same
-	// as the >settled+1 arm above) and then refused at the fold, which surfaces as a
-	// rejection and drives the descent that fetches the gap in order.
+	// is deliberately NOT special-cased here. The seed anchor lives in ONE place,
+	// acceptWithCertCore (ensureAppliedHeadHint, then Finalize's unset-ledger arm), through
+	// which this path funnels via HandleIncomingCert below: a cert above the applied head
+	// folds by walking tracked ancestry up from it (an untracked run is refused, which
+	// drives the descent that fetches the gap in order); a cert strictly below it is
+	// declined as stale (Plan.Stale) and seeds nothing; an unreadable applied head defers
+	// the fold (ErrAppliedHeadUnreadable).
 
 	// Locally VERIFY the block, unless our VM already holds it — in which case it was
 	// verified when we accepted it, and asking again is the re-insertion the VM
