@@ -1,14 +1,15 @@
-# Runs on the git-runner fleet (dgx host runner, linux-arm64, Go installed).
+# Runs on the luxfi forge runner (label lux-linux-amd64, Go installed).
 # GitHub resolves only .github/workflows, so this is inert there.
 name: CI
 on:
   push:
-    branches: [main]
+    branches: [main, 'fix/**']
   pull_request:
+  workflow_dispatch:
 
 jobs:
   test:
-    runs-on: [linux-arm64]
+    runs-on: [lux-linux-amd64]
     timeout-minutes: 45
     env:
       GOWORK: "off"
