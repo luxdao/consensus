@@ -10,6 +10,7 @@ import (
 
 	"github.com/luxfi/consensus/core/slashing"
 	"github.com/luxfi/ids"
+	"github.com/luxfi/log"
 )
 
 // trackWrapper registers a pending wrapper of the inner block canon at the given height.
@@ -124,5 +125,117 @@ func TestDetectorKeysOnCanonicalBlock(t *testing.T) {
 	}
 	if !r.acceptVoted(w1, 0) || !r.acceptVoted(w2, 0) {
 		t.Fatal("accept on a wrapper of an already-voted inner block was dropped")
+	}
+}
+
+// countSlashRig is a verifier chain with no stake source and the detector on, so the reject
+// is decided by the α count alone.
+func countSlashRig(t *testing.T) *shrinkRig {
+	vs := newTestValidatorSet(5)
+	e := NewWithConfig(Config{Params: params5()},
+		WithQuorumCert(ids.GenerateTestID(), vs.nodeID(0), vs, &recordingGossiper{}, vs.signerFor(0)),
+		WithSlashing(slashing.NewDetector(64, 0.5), slashing.NewDB(time.Minute)))
+	e.liveValidatorCount = func() int { return 5 }
+	tip := ids.GenerateTestID()
+	e.consensus.mu.Lock()
+	e.consensus.ledger = seedLedger(tip, tip, 1)
+	e.consensus.mu.Unlock()
+	return &shrinkRig{e: e, vs: vs, calls: new(int32)}
+}
+
+// On an equal-stake chain the equivocator's reject is withdrawn from the consensus count too, so
+// the outcome is the same whichever order its votes, and the other three rejects, arrive in.
+func TestCountModeDetectorOrderIndependent(t *testing.T) {
+	for _, order := range []string{"reject-accept", "accept-reject", "after-alpha"} {
+		r := countSlashRig(t)
+		blk, id := r.track(0, 2)
+		switch order {
+		case "reject-accept":
+			r.rejectVote(3, id)
+			r.vote(3, id)
+		case "accept-reject":
+			r.vote(3, id)
+			r.rejectVote(3, id)
+		case "after-alpha": // α rejects first (rejected), then the equivocator's accept
+			for _, i := range []int{3, 0, 1} {
+				r.rejectVote(i, id)
+			}
+		}
+		for _, i := range []int{0, 1, 2} {
+			if order == "after-alpha" && i < 2 {
+				continue
+			}
+			r.rejectVote(i, id)
+		}
+		if order == "after-alpha" {
+			if !r.e.consensus.IsRejected(id) {
+				t.Fatal("precondition: α rejects must reject")
+			}
+			r.vote(3, id)
+		}
+		r.e.processPendingBlocks()
+		if r.e.consensus.IsRejected(id) || !r.isTip(id) || blk.RejectCalled() != 0 {
+			t.Fatalf("%s: rejected=%v tip=%v Reject=%d", order, r.e.consensus.IsRejected(id), r.isTip(id), blk.RejectCalled())
+		}
+	}
+}
+
+// A committed-rejected block re-tracked with a fresh tally is dropped, not Reject'd again.
+func TestRetrackedRejectNotRejectedTwice(t *testing.T) {
+	r := lightRig(t, 1000)
+	blk, id := r.track(0, 2)
+	for _, i := range []int{4, 0, 1, 2} {
+		r.rejectVote(i, id)
+	}
+	r.e.processPendingBlocks()
+	r.e.mu.Lock()
+	cb, _ := r.e.consensus.GetBlock(id)
+	r.e.pendingBlocks[id] = &PendingBlock{ConsensusBlock: cb, VMBlock: blk, ProposedAt: time.Now()}
+	r.e.mu.Unlock()
+	for _, i := range []int{4, 0, 1, 2} {
+		r.rejectVote(i, id)
+	}
+	r.e.processPendingBlocks()
+	if blk.RejectCalled() != 1 || r.pending(id) {
+		t.Fatalf("Reject=%d pending=%v", blk.RejectCalled(), r.pending(id))
+	}
+}
+
+// Catch-up never re-tracks a committed-rejected block.
+func TestCatchupSkipsCommittedReject(t *testing.T) {
+	r := lightRig(t, 1000)
+	blk, id := r.track(0, 2)
+	for _, i := range []int{4, 0, 1, 2} {
+		r.rejectVote(i, id)
+	}
+	r.e.processPendingBlocks()
+	rt := &Runtime{Transitive: r.e}
+	rt.trackVerifiedForCatchup(context.Background(), blk)
+	if r.pending(id) {
+		t.Fatal("catch-up re-tracked a committed-rejected block")
+	}
+}
+
+// A valid cert naming a committed-rejected block finalizes nothing: VM.Accept never follows
+// VM.Reject.
+func TestCertForCommittedRejectIsNotApplied(t *testing.T) {
+	vs := newTestValidatorSet(5)
+	chainID := ids.GenerateTestID()
+	follower := NewWithConfig(Config{Params: params5()},
+		WithQuorumCert(chainID, vs.nodeID(4), vs, &recordingGossiper{}, vs.signerFor(4)))
+	if err := follower.Start(context.Background(), true); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = follower.Stop(context.Background()) })
+	rt := &Runtime{Transitive: follower, config: NetworkConfig{ChainID: chainID, Logger: log.Noop()}}
+	inner, outer := ids.GenerateTestID(), ids.GenerateTestID()
+	blk := trackEnvelope(rt, outer, ids.Empty, inner, ids.Empty, 1, 0)
+	follower.consensus.CommitReject(outer)
+	rt.HandleIncomingCert(canonicalCert(t, vs, chainID, outer, ids.Empty, inner, ids.Empty, 1, 0, 4))
+	if blk.AcceptCalled() != 0 {
+		t.Fatalf("VM.Accept ran on a rejected block (%d)", blk.AcceptCalled())
+	}
+	if _, ok := follower.consensus.FinalizedBlockAtHeight(1); ok {
+		t.Fatal("a rejected block finalized")
 	}
 }

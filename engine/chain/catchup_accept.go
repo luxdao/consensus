@@ -714,6 +714,9 @@ func (rt *Runtime) AcceptCatchupBlock(ctx context.Context, blockBytes, certBytes
 // height is above the finalized tip.
 func (rt *Runtime) trackVerifiedForCatchup(ctx context.Context, blk block.Block) {
 	blockID := blk.ID()
+	if rt.Transitive.consensus.RejectCommitted(blockID) {
+		return // already Reject'd: never re-tracked, so a cert for it finalizes nothing
+	}
 	consensusBlock := &Block{
 		id:           blockID,
 		parentID:     blk.ParentID(),

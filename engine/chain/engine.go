@@ -163,7 +163,6 @@ type PendingBlock struct {
 	VMBlock        block.Block
 	ProposedAt     time.Time
 	VoteCount      int // Accept votes — DISTINCT voters, see acceptVoters
-	RejectCount    int // Reject votes — DISTINCT voters, see rejectVoters
 	Decided        bool
 
 	// acceptVoters / rejectVoters make the plain tallies COUNT VALIDATORS, not
@@ -2214,6 +2213,11 @@ func (t *Transitive) processPendingBlocks() {
 	found := make([]bool, len(rejected))
 	for i, action := range rejected {
 		pending, exists := t.pendingBlocks[action.blockID]
+		if exists && t.consensus.RejectCommitted(action.blockID) {
+			// Already Reject'd once; a re-tracked copy is dropped, never Reject'd again.
+			t.dropPendingBlockLocked(action.blockID)
+			continue
+		}
 		if !exists || pending.Decided || !t.rejectFinalLocked(pending) {
 			continue
 		}
@@ -2404,7 +2408,7 @@ func (t *Transitive) handleVote(vote Vote) {
 					return
 				}
 				delete(pending.rejectVoters, vote.NodeID)
-				pending.RejectCount--
+				t.consensus.UnvoteReject(vote.BlockID, vote.NodeID)
 			}
 		}
 	}
@@ -2436,13 +2440,10 @@ func (t *Transitive) handleVote(vote Vote) {
 		if pending.rejectVoters == nil {
 			pending.rejectVoters = make(map[ids.NodeID]struct{})
 		}
-		if _, counted := pending.rejectVoters[vote.NodeID]; !counted {
-			pending.rejectVoters[vote.NodeID] = struct{}{}
-			pending.RejectCount++
-		}
+		pending.rejectVoters[vote.NodeID] = struct{}{}
 	}
 	// The stake judgement is re-made on every verified vote, so a later accept can lift it.
-	stakeReject = t.stakeSource != nil && pending.RejectCount > 0 && t.rejectFinalLocked(pending)
+	stakeReject = t.stakeSource != nil && len(pending.rejectVoters) > 0 && t.rejectFinalLocked(pending)
 	t.mu.Unlock()
 
 	if err := t.consensus.ProcessVote(ctx, vote.BlockID, vote.NodeID, accept); err != nil {
@@ -3949,7 +3950,9 @@ func (t *Transitive) acceptWithCertCore(ctx context.Context, blockID ids.ID, cer
 		quasarEpoch = t.epochHeightLocked(pending)
 	}
 	t.mu.RUnlock()
-	if !exists || decided {
+	// A block whose Reject was committed is never accepted, whatever certificate names it:
+	// the VM has already been told it is rejected.
+	if !exists || decided || t.consensus.RejectCommitted(blockID) {
 		return nil
 	}
 

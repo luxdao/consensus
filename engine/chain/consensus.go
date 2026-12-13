@@ -602,6 +602,25 @@ func (c *ChainConsensus) SetRejected(blockID ids.ID, rejected bool) {
 	}
 }
 
+// UnvoteReject withdraws a validator's reject from the block's tally. A count-mode rejection the
+// withdrawal takes back under α is lifted, unless it was committed.
+func (c *ChainConsensus) UnvoteReject(blockID ids.ID, voter ids.NodeID) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	b, ok := c.blocks[blockID]
+	if !ok {
+		return
+	}
+	delete(b.rejectVoters, voter)
+	if c.stakeRejects || !b.rejected || b.rejectFinal || b.committed || b.rejectVotes() >= c.alpha {
+		return
+	}
+	b.rejected = false
+	if len(c.ancestry().Children(blockID)) == 0 {
+		c.tips[blockID] = true
+	}
+}
+
 // CommitReject makes a rejection permanent: the engine has called VM.Reject and dropped the
 // block, so no later vote or re-gossip of its bytes can lift it.
 func (c *ChainConsensus) CommitReject(blockID ids.ID) {

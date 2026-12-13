@@ -423,8 +423,8 @@ func TestHandleVoteReject(t *testing.T) {
 	engine.mu.RLock()
 	p := engine.pendingBlocks[blockID]
 	engine.mu.RUnlock()
-	if p != nil && p.RejectCount != 1 {
-		t.Errorf("expected RejectCount=1, got %d", p.RejectCount)
+	if p != nil && len(p.rejectVoters) != 1 {
+		t.Errorf("expected 1 reject voter, got %d", len(p.rejectVoters))
 	}
 }
 
