@@ -342,6 +342,8 @@ func NewRuntime(cfg NetworkConfig) *Runtime {
 	}
 
 	engine := NewWithParams(params)
+	member := selfMembership(cfg)
+	engine.selfMember = member
 	// Wire the live-committee tracking so the engine re-clamps K UP and gates 1-of-1 synthesis on
 	// the CURRENT validator count (not the frozen construction count). Without a sampler (tests /
 	// --dev) this stays unwired and the committee is fixed at construction (presetK unused).
@@ -470,6 +472,7 @@ func NewRuntime(cfg NetworkConfig) *Runtime {
 		validators: cfg.Validators,
 		nodeID:     cfg.NodeID,
 		k:          params.K,
+		member:     member,
 	})
 
 	// Set the VM for block building
@@ -645,6 +648,7 @@ type gossiperProposer struct {
 	networkID  ids.ID
 	logger     log.Logger
 	validators ValidatorSampler // For k-peer sampling
+	member     func() bool      // nil admits; false: this node holds no stake and proposes nothing
 	nodeID     ids.NodeID       // This node's ID (to exclude from samples)
 	k          int              // Sample size from consensus params
 }
@@ -653,6 +657,9 @@ var _ BlockProposer = (*gossiperProposer)(nil)
 
 // Propose broadcasts a block proposal to validators via the network gossiper.
 func (p *gossiperProposer) Propose(ctx context.Context, proposal BlockProposal) error {
+	if p.member != nil && !p.member() {
+		return nil
+	}
 	if p.gossiper == nil {
 		if p.logger != nil && !p.logger.IsZero() {
 			p.logger.Warn("cannot propose block - gossiper is nil",
@@ -679,6 +686,9 @@ func (p *gossiperProposer) Propose(ctx context.Context, proposal BlockProposal) 
 // self-vote via the SelfVoter callback instead of polling the network.
 // This is the standard path for --dev mode (local single-validator networks).
 func (p *gossiperProposer) RequestVotes(ctx context.Context, req VoteRequest) error {
+	if p.member != nil && !p.member() {
+		return nil
+	}
 	if p.gossiper == nil {
 		if p.logger != nil && !p.logger.IsZero() {
 			p.logger.Warn("cannot request votes - gossiper is nil",
@@ -1152,6 +1162,9 @@ func (rt *Runtime) emitConvergedVote(_ context.Context, height uint64, parentID 
 // validator that was down then never counts it; the retry and a hurried push say it
 // again (send). The block itself went out just before, so the receiver can verify it.
 func (rt *Runtime) Restate(blockID ids.ID) {
+	if rt.Transitive.selfMember != nil && !rt.Transitive.selfMember() {
+		return
+	}
 	t := rt.Transitive
 	t.mu.RLock()
 	var sig []byte
@@ -1382,4 +1395,25 @@ func SyncStateFromVM(ctx context.Context, vm BlockBuilder, consensus *Transitive
 // LOWER is what the node actually needs next.
 func (rt *Runtime) AppliedHead(ctx context.Context) (ids.ID, uint64, error) {
 	return rt.localLastAccepted(ctx)
+}
+
+// weigher is what a validator manager offers beyond sampling: a node's stake on a
+// network. The node's validators.Manager provides it; a bare sampler does not.
+type weigher interface {
+	GetLight(networkID ids.ID, nodeID ids.NodeID) uint64
+}
+
+// selfMembership returns the predicate "this node is in the current validator set",
+// read from the same set the engine samples. It is nil (always a member) when the
+// config carries no weighing validator set. An EMPTY set is membership too: a chain
+// with no validators yet (bootstrap, single-node dev) must not lock out its own
+// node; the moment one validator exists the set is enforced.
+func selfMembership(cfg NetworkConfig) func() bool {
+	w, ok := cfg.Validators.(weigher)
+	if !ok || cfg.Validators == nil {
+		return nil
+	}
+	return func() bool {
+		return cfg.Validators.Count(cfg.NetworkID) == 0 || w.GetLight(cfg.NetworkID, cfg.NodeID) > 0
+	}
 }

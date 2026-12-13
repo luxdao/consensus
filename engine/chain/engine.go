@@ -658,6 +658,13 @@ type Transitive struct {
 	// network, ≥1 once loaded.
 	liveValidatorCount func() int
 
+	// selfMember reports whether THIS node is in the chain's current validator set. A
+	// node with no stake neither builds a block nor signs a vote: buildBlocksLocked and
+	// reserveSlotForSign (the one door every signing site passes) consult it. nil admits
+	// (tests, --dev with no sampler). The Runtime wires it; an empty set counts as
+	// membership so a chain with no validators yet is not locked out.
+	selfMember func() bool
+
 	// committedSlot enforces the per-HEIGHT NON-EQUIVOCATION safety rule (SlotKey =
 	// {height}): this node signs an accept vote for AT MOST ONE canonical block per
 	// value-chain height — regardless of the block's validator-set epoch. Signing two
@@ -2617,6 +2624,10 @@ func (t *Transitive) recordOwnVoteLocked(pending *PendingBlock, blockID ids.ID) 
 // (t.mu released) — share the one guard without deadlock; the durable write also
 // runs under slotMu, so the fixed-name temp file is never contended.
 func (t *Transitive) reserveSlotForSign(height uint64, canonical ids.ID) bool {
+	// No stake, no signature — and no durable slot binding for a vote never cast.
+	if t.selfMember != nil && !t.selfMember() {
+		return false
+	}
 	// DECIDED-HEIGHT GATE (the last-accepted-height frontier, lifted to the sign
 	// path). A height at or below the decided frontier is DECIDED: exactly one block was
 	// certified there, and — as in topological.go's acceptPreferredChild + rejectTransitively
@@ -4795,6 +4806,12 @@ func (t *Transitive) DrainAccepted(ctx context.Context) {
 
 func (t *Transitive) buildBlocksLocked(ctx context.Context) error {
 	if t.vm == nil {
+		return nil
+	}
+	// No stake, no proposal: drop the demand without calling the VM. It would build on a
+	// stale view and broadcast a block no validator may accept.
+	if t.selfMember != nil && !t.selfMember() {
+		t.pendingBuildBlocks = 0
 		return nil
 	}
 
