@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/luxfi/consensus/config"
@@ -1413,7 +1414,17 @@ func selfMembership(cfg NetworkConfig) func() bool {
 	if !ok || cfg.Validators == nil {
 		return nil
 	}
+	var known, was atomic.Bool
 	return func() bool {
-		return cfg.Validators.Count(cfg.NetworkID) == 0 || w.GetLight(cfg.NetworkID, cfg.NodeID) > 0
+		in := cfg.Validators.Count(cfg.NetworkID) == 0 || w.GetLight(cfg.NetworkID, cfg.NodeID) > 0
+		// One line per flip, either direction, so a node that stops proposing and voting
+		// (or starts) says so once instead of going quiet.
+		if prev := was.Swap(in); known.Swap(true) && prev != in && !cfg.Logger.IsZero() {
+			cfg.Logger.Warn("this node's validator-set membership changed",
+				log.Bool("validator", in),
+				log.Stringer("nodeID", cfg.NodeID),
+				log.Stringer("chainID", cfg.ChainID))
+		}
+		return in
 	}
 }

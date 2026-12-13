@@ -2583,6 +2583,11 @@ func (t *Transitive) recordOwnVoteLocked(pending *PendingBlock, blockID ids.ID) 
 	if t.voteSigner == nil {
 		return
 	}
+	// A node outside the validator set signs nothing; that is not equivocation, so it
+	// must not reach the conflicting-sibling warning below.
+	if t.selfMember != nil && !t.selfMember() {
+		return
+	}
 	pos := t.blockPositionLocked(pending, blockID)
 	// NON-EQUIVOCATION (fork guard): refuse to sign a conflicting sibling at a HEIGHT
 	// this node has already committed to — and DURABLY record the binding before

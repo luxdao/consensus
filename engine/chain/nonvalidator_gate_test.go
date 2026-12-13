@@ -11,7 +11,10 @@
 package chain
 
 import (
+	"bytes"
 	"context"
+	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -25,9 +28,15 @@ import (
 // stakeSet is a validator set with weights, the shape validators.Manager has.
 type stakeSet map[ids.NodeID]uint64
 
-func (s stakeSet) Sample(ids.ID, int) ([]ids.NodeID, error) { return nil, nil }
-func (s stakeSet) Count(ids.ID) int                         { return len(s) }
-func (s stakeSet) GetLight(_ ids.ID, id ids.NodeID) uint64  { return s[id] }
+func (s stakeSet) Sample(ids.ID, int) ([]ids.NodeID, error) {
+	out := make([]ids.NodeID, 0, len(s))
+	for id := range s {
+		out = append(out, id)
+	}
+	return out, nil
+}
+func (s stakeSet) Count(ids.ID) int                        { return len(s) }
+func (s stakeSet) GetLight(_ ids.ID, id ids.NodeID) uint64 { return s[id] }
 
 // buildVM counts BuildBlock calls and hands back a fresh child each time.
 type buildVM struct {
@@ -100,7 +109,6 @@ func TestNonValidatorNeverBuildsProposesOrSigns(t *testing.T) {
 	if rt.Transitive.hasSignedHeight(1) {
 		t.Fatal("a vote slot was bound for a vote never cast")
 	}
-	rt.Restate(ids.GenerateTestID()) // must not panic or send
 
 	// Inside the set: it builds, and may sign.
 	rt, vm, _ = gateRuntime(t, stakeSet{other: 100, self: 100}, self)
@@ -138,3 +146,154 @@ func TestNonValidatorProposerSendsNothing(t *testing.T) {
 		}
 	}
 }
+
+// gateRuntimeQuorum is gateRuntime with a recording quorum gossiper, so a vote that
+// leaves the node is visible.
+func gateRuntimeQuorum(t *testing.T, set stakeSet, self ids.NodeID, lg log.Logger) (*Runtime, *recordingGossiper, *outbox) {
+	t.Helper()
+	rec := &recordingGossiper{}
+	out := &outbox{}
+	p := config.Parameters{K: 1, AlphaPreference: 1, AlphaConfidence: 1, Beta: 1}
+	rt := NewRuntime(NetworkConfig{
+		ChainID: ids.GenerateTestID(), NetworkID: ids.GenerateTestID(), NodeID: self,
+		Logger: lg, Params: &p, VM: &buildVM{catchupVM: newCatchupVM()},
+		Gossiper: &certQuorumGossiper{rec: rec}, Validators: set,
+	})
+	_ = out
+	if err := rt.Start(context.Background(), true); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = rt.Stop(context.Background()) })
+	return rt, rec, out
+}
+
+// Restate re-broadcasts a standing vote. A node with no stake sends none even if it
+// holds one (a validator removed after it voted); a validator does.
+func TestNonValidatorRestatesNoVote(t *testing.T) {
+	self, other := ids.GenerateTestNodeID(), ids.GenerateTestNodeID()
+	for _, member := range []bool{false, true} {
+		set := stakeSet{other: 1}
+		if member {
+			set[self] = 1
+		}
+		rt, rec, _ := gateRuntimeQuorum(t, set, self, log.Noop())
+		blockID := ids.GenerateTestID()
+		rt.Transitive.mu.Lock()
+		rt.Transitive.pendingBlocks[blockID] = &PendingBlock{
+			certVotes: map[ids.NodeID]SignedVote{rt.Transitive.nodeID: {NodeID: rt.Transitive.nodeID, Accept: true, Signature: bytes.Repeat([]byte{7}, 64)}},
+		}
+		rt.Transitive.mu.Unlock()
+		rt.Restate(blockID)
+		rec.mu.Lock()
+		sent := len(rec.votes)
+		rec.mu.Unlock()
+		if member && sent != 1 {
+			t.Fatalf("a validator restated %d votes, want 1", sent)
+		}
+		if !member && sent != 0 {
+			t.Fatalf("a node with no stake restated %d votes", sent)
+		}
+	}
+}
+
+// The runtime wires its membership into the proposer: a poll pushed through the
+// engine's own send path leaves a validator and never a node with no stake.
+func TestRuntimeProposerIsWiredToMembership(t *testing.T) {
+	self, other := ids.GenerateTestNodeID(), ids.GenerateTestNodeID()
+	for _, member := range []bool{false, true} {
+		set := stakeSet{other: 1}
+		if member {
+			set[self] = 1
+		}
+		rt, _, _ := gateRuntime(t, set, self)
+		_ = rt
+	}
+	// gateRuntime's outbox is the proposer's gossiper; assert through it.
+	for _, member := range []bool{false, true} {
+		set := stakeSet{other: 1}
+		if member {
+			set[self] = 1
+		}
+		rt, _, out := gateRuntime(t, set, self)
+		rt.Transitive.send(context.Background(), []push{{id: ids.GenerateTestID(), data: []byte("blk")}})
+		pushed := out.pushes.Load() + out.pulls.Load()
+		if member && pushed == 0 {
+			t.Fatal("a validator's poll never left the engine")
+		}
+		if !member && pushed != 0 {
+			t.Fatalf("a node with no stake polled %d times through the engine's send path", pushed)
+		}
+	}
+}
+
+// Build demand raised while outside the set is DROPPED, not kept: a node that joins
+// the set later builds on the next trigger from its VM (which re-signals while
+// transactions are pending), not on a backlog of stale demand, and the counter never
+// grows while no build can happen.
+func TestDemandWhileOutsideTheSetIsNotKept(t *testing.T) {
+	self, other := ids.GenerateTestNodeID(), ids.GenerateTestNodeID()
+	set := stakeSet{other: 1}
+	rt, vm, _ := gateRuntime(t, set, self)
+	for i := 0; i < 3; i++ {
+		demandBuild(rt)
+	}
+	if n := rt.Transitive.PendingBuildBlocks(); n != 0 {
+		t.Fatalf("%d build demands are queued for a node that cannot build", n)
+	}
+	set[self] = 1 // the node joins
+	time.Sleep(200 * time.Millisecond)
+	if n := vm.built.Load(); n != 0 {
+		t.Fatalf("joining the set built %d blocks from stale demand", n)
+	}
+	demandBuild(rt)
+	if n := vm.built.Load(); n != 1 {
+		t.Fatalf("a fresh trigger after joining built %d blocks, want 1", n)
+	}
+}
+
+// A node with no stake declining to sign is not equivocation: no conflicting-sibling
+// warning, no vote, no slot — and the flip into and out of the set is logged once each.
+func TestNonValidatorSigningIsQuietAndFlipsAreLogged(t *testing.T) {
+	self, other := ids.GenerateTestNodeID(), ids.GenerateTestNodeID()
+	set := stakeSet{other: 1}
+	var buf bytes.Buffer
+	var mu syncBuf
+	mu.b = &buf
+	rt, _, _ := gateRuntimeQuorum(t, set, self, log.NewWriter(&mu))
+	tr := rt.Transitive
+	blockID := ids.GenerateTestID()
+	pending := &PendingBlock{ConsensusBlock: &Block{id: blockID, parentID: ids.GenerateTestID(), height: 3}}
+	tr.voteSigner = voteSignerFunc(func([]byte) ([]byte, error) { return []byte("sig"), nil })
+	for i := 0; i < 3; i++ {
+		tr.mu.Lock()
+		tr.recordOwnVoteLocked(pending, blockID)
+		tr.mu.Unlock()
+	}
+	if len(pending.certVotes) != 0 || tr.hasSignedHeight(3) {
+		t.Fatal("a node with no stake signed")
+	}
+	if strings.Contains(mu.String(), "refusing to sign a conflicting sibling") {
+		t.Fatalf("not signing was reported as a conflicting-sibling refusal:\n%s", mu.String())
+	}
+	set[self] = 1
+	tr.mu.Lock()
+	tr.recordOwnVoteLocked(pending, blockID)
+	tr.mu.Unlock()
+	set[self] = 0
+	delete(set, self)
+	tr.mu.Lock()
+	tr.recordOwnVoteLocked(pending, blockID)
+	tr.mu.Unlock()
+	if n := strings.Count(mu.String(), "membership changed"); n != 2 {
+		t.Fatalf("membership flips logged %d times, want 2 (in, then out):\n%s", n, mu.String())
+	}
+}
+
+// syncBuf is a concurrency-safe log sink.
+type syncBuf struct {
+	mu sync.Mutex
+	b  *bytes.Buffer
+}
+
+func (s *syncBuf) Write(p []byte) (int, error) { s.mu.Lock(); defer s.mu.Unlock(); return s.b.Write(p) }
+func (s *syncBuf) String() string              { s.mu.Lock(); defer s.mu.Unlock(); return s.b.String() }
