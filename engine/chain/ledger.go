@@ -302,13 +302,20 @@ func Finalize(led FinalityLedger, cert Cert, dag Ancestry) (FinalityLedger, Plan
 	// height over blocks the VM never executed (the post-restart wedge): an unheld
 	// ancestry fails closed (AncestorNotTracked → a behind-node DEFER, fetch the gap),
 	// while a tracked run folds and EXECUTES every height from the applied head up. With
-	// no hint (a genuine genesis, no applied head to anchor to) or a cert at/below the
-	// hint (the applied head's own first cert, or a straggler), seed the cert directly —
-	// even for a different canonical id than the hint guessed, the hint never blocks it.
-	// At or below the hint is the safe direction: the certified frontier sits under what
-	// the VM has already applied, which is where it belongs. The dangerous direction is
-	// above, and that is the walk this arm exists for.
+	// no hint (a genuine genesis, no applied head to anchor to) or a cert AT the hint (the
+	// applied head's own first cert), seed the cert directly — even for a different
+	// canonical id than the hint guessed, the hint never blocks it. A cert strictly BELOW
+	// the hint is declined (below): sitting the certified frontier under the applied head
+	// is not "where it belongs" — it strands every block above it as deferred.
 	if !led.set {
+		// A cert strictly BELOW the applied head finalizes nothing new: the VM has already
+		// executed that height. Seeding the ledger there would put the certified frontier
+		// UNDER the applied head, so every block above it reads as "above next" and is
+		// deferred forever (settledHeight = min(ledger, applied)). Decline it and leave the
+		// ledger unset; the first cert at or above the head seeds by walking up from it.
+		if led.hasHint && cert.Height < led.hintHeight {
+			return led, Plan{}, nil
+		}
 		var seeded FinalityLedger
 		var plan Plan
 		if led.hasHint && cert.Height > led.hintHeight {
