@@ -731,6 +731,11 @@ type Transitive struct {
 	// without epoch-versioned sets needs no binding.
 	setRootSource ValidatorSetRootSource
 
+	// voteBinding controls whether VotePosition.ExecutionStateRoot is zeroed
+	// (Transport, default for existing Go/proposervm networks) or bound to the
+	// VM's post-execution state root (Executed), optionally upgrade-gated by height.
+	voteBinding VoteBindingPolicy
+
 	// strictPQ records that this chain runs under a STRICT post-quantum security
 	// profile (set via WithStrictPQ, from config.Profile.IsStrict()). When true,
 	// Mode() additionally requires a PQ cryptoWitness before reporting
@@ -3332,7 +3337,7 @@ func (t *Transitive) blockPositionLocked(pending *PendingBlock, blockID ids.ID) 
 		height = pending.ConsensusBlock.height
 		canonicalID = pending.ConsensusBlock.canonicalID
 		parentCanonicalID = pending.ConsensusBlock.parentCanonicalID
-		execStateRoot = pending.ConsensusBlock.execStateRoot
+		execStateRoot = t.voteBinding.EffectiveStateRoot(height, pending.ConsensusBlock.execStateRoot)
 		payloadRoot = pending.ConsensusBlock.payloadRoot
 	}
 	// canonicalID/parentCanonicalID are left as the block's RAW canonical fields: the

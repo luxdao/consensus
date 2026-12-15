@@ -111,6 +111,11 @@ type NetworkConfig struct {
 	// how far back a restarted fleet can still help a straggler. nil keeps certs
 	// memory-only, which strands any peer whose gap predates our last restart.
 	Certs CertStore
+
+	// VoteBinding configures whether VotePosition.ExecutionStateRoot is zeroed
+	// (Transport, zero-value default for existing Go/proposervm mainnets) or bound
+	// to the VM's executed state root (Executed), optionally gated by height.
+	VoteBinding VoteBindingPolicy
 }
 
 // Gossiper abstracts the network layer for consensus message broadcasting.
@@ -401,6 +406,8 @@ func NewRuntime(cfg NetworkConfig) *Runtime {
 	if cfg.Certs != nil {
 		WithCerts(cfg.Certs)(engine)
 	}
+
+	WithVoteBinding(cfg.VoteBinding)(engine)
 
 	rt := &Runtime{
 		Transitive: engine,

@@ -567,7 +567,7 @@ func (t *Transitive) finalizeLocalAliasFromVerifiedCert(cert *QuorumCert) (ids.I
 	if cb.height != cert.Position.Height ||
 		cb.canonicalID != cert.Position.CanonicalID ||
 		cb.parentCanonicalID != cert.Position.ParentCanonicalID ||
-		cb.execStateRoot != cert.Position.ExecutionStateRoot ||
+		t.voteBinding.EffectiveStateRoot(cb.height, cb.execStateRoot) != cert.Position.ExecutionStateRoot ||
 		cb.payloadRoot != cert.Position.PayloadRoot {
 		t.mu.RUnlock()
 		return ids.Empty, false
