@@ -69,6 +69,10 @@ const (
 	// NodeLen is the width of the node identity in the message: ids.NodeID.
 	NodeLen = ids.NodeIDLen
 
+	// ChainLen is the width of the chain identity in an LP-10603 chain-scoped
+	// committee proof: ids.ID.
+	ChainLen = ids.IDLen
+
 	// KeyLen is the width of the public key in the message: BLS12-381 min_pk,
 	// compressed G1.
 	KeyLen = bls.PublicKeyLen
@@ -76,8 +80,12 @@ const (
 	// ProofLen is the width of the proof itself: BLS12-381 min_pk, compressed G2.
 	ProofLen = bls.SignatureLen
 
-	// MessageLen is the whole preimage: node ‖ key, both fixed width.
+	// MessageLen is the whole registration preimage: node ‖ key, both fixed width.
 	MessageLen = NodeLen + KeyLen
+
+	// ChainMessageLen is the LP-10603 chain-scoped committee preimage:
+	// chain(32) ‖ node(20) ‖ key(48) = 100 bytes.
+	ChainMessageLen = ChainLen + NodeLen + KeyLen
 
 	// DST is the domain separation tag the proof is signed under: the IETF
 	// proof-of-possession ciphersuite, distinct from the vote's ..._NUL_. Named
@@ -121,6 +129,33 @@ func Message(node ids.NodeID, key []byte) ([]byte, error) {
 	return msg, nil
 }
 
+// ChainMessage returns the exact LP-10603 bytes a chain-scoped committee proof
+// signs: chain(32) ‖ node(20) ‖ compressed-G1-key(48) = 100 bytes, with no
+// separator and no length prefix.
+func ChainMessage(chain ids.ID, node ids.NodeID, key []byte) ([]byte, error) {
+	if len(key) != KeyLen {
+		return nil, fmt.Errorf("%w: got %d bytes, want %d", ErrKey, len(key), KeyLen)
+	}
+	msg := make([]byte, 0, ChainMessageLen)
+	msg = append(msg, chain[:]...)
+	msg = append(msg, node[:]...)
+	msg = append(msg, key...)
+	return msg, nil
+}
+
+// SignOver signs an arbitrary message under the proof-of-possession domain
+// (DST), returning the 96-byte compressed G2 signature.
+func SignOver(sk *bls.SecretKey, msg []byte) ([]byte, error) {
+	if sk == nil {
+		return nil, ErrSecretKey
+	}
+	sig, err := sk.SignProofOfPossession(msg)
+	if err != nil {
+		return nil, fmt.Errorf("pop: sign: %w", err)
+	}
+	return bls.SignatureToBytes(sig), nil
+}
+
 // Sign produces this node's proof for its own key: the 96-byte compressed G2
 // signature over Message(node, key) under the proof-of-possession domain. BLS
 // signing is deterministic, so one (secret key, node) pair has exactly one proof
@@ -134,27 +169,28 @@ func Sign(sk *bls.SecretKey, node ids.NodeID) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	sig, err := sk.SignProofOfPossession(msg)
-	if err != nil {
-		return nil, fmt.Errorf("pop: sign: %w", err)
-	}
-	return bls.SignatureToBytes(sig), nil
+	return SignOver(sk, msg)
 }
 
-// Verify admits (node, key) if and only if proof is a node-bound proof of
-// possession for exactly that pair.
-//
-// The order is the standard's: ENCODING first — both points are decoded, which
-// rejects wrong widths, non-canonical encodings, off-curve points, points outside
-// the prime-order subgroup, and the identity — and only then POSSESSION, the
-// pairing check. Nothing is admitted on a point that was never a point, and no
-// pairing is computed on one either.
-//
-// The key is required to be the canonical compressed encoding of the point it
-// decodes to, so the 48 bytes that go into the message are not a choice the
-// registrant gets to make. Uniqueness — one key, one node — is the caller's
-// check, because it is a property of the set and not of this pair.
-func Verify(node ids.NodeID, key, proof []byte) error {
+// SignChain produces an LP-10603 chain-scoped committee proof of possession:
+// the 96-byte compressed G2 signature over ChainMessage(chain, node, key)
+// under the proof-of-possession domain.
+func SignChain(sk *bls.SecretKey, chain ids.ID, node ids.NodeID) ([]byte, error) {
+	if sk == nil {
+		return nil, ErrSecretKey
+	}
+	key := bls.PublicKeyToCompressedBytes(sk.PublicKey())
+	msg, err := ChainMessage(chain, node, key)
+	if err != nil {
+		return nil, err
+	}
+	return SignOver(sk, msg)
+}
+
+// VerifyOver verifies a proof-of-possession signature over an explicit message
+// under DST, enforcing canonical compressed G1 key and compressed G2 proof
+// encodings before running the pairing check.
+func VerifyOver(key, msg, proof []byte) error {
 	if len(key) != KeyLen {
 		return fmt.Errorf("%w: got %d bytes, want %d", ErrKey, len(key), KeyLen)
 	}
@@ -175,12 +211,39 @@ func Verify(node ids.NodeID, key, proof []byte) error {
 	if err != nil {
 		return fmt.Errorf("%w: %w", ErrProof, err)
 	}
-	msg, err := Message(node, key)
-	if err != nil {
-		return err
-	}
 	if !bls.VerifyProofOfPossession(pk, sig, msg) {
 		return ErrPossession
 	}
 	return nil
+}
+
+// Verify admits (node, key) if and only if proof is a node-bound proof of
+// possession for exactly that pair.
+//
+// The order is the standard's: ENCODING first — both points are decoded, which
+// rejects wrong widths, non-canonical encodings, off-curve points, points outside
+// the prime-order subgroup, and the identity — and only then POSSESSION, the
+// pairing check. Nothing is admitted on a point that was never a point, and no
+// pairing is computed on one either.
+//
+// The key is required to be the canonical compressed encoding of the point it
+// decodes to, so the 48 bytes that go into the message are not a choice the
+// registrant gets to make. Uniqueness — one key, one node — is the caller's
+// check, because it is a property of the set and not of this pair.
+func Verify(node ids.NodeID, key, proof []byte) error {
+	msg, err := Message(node, key)
+	if err != nil {
+		return err
+	}
+	return VerifyOver(key, msg, proof)
+}
+
+// VerifyChain admits (chain, node, key) if and only if proof is an LP-10603
+// chain-scoped proof of possession over chain(32) ‖ node(20) ‖ key(48).
+func VerifyChain(chain ids.ID, node ids.NodeID, key, proof []byte) error {
+	msg, err := ChainMessage(chain, node, key)
+	if err != nil {
+		return err
+	}
+	return VerifyOver(key, msg, proof)
 }
