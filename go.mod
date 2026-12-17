@@ -7,6 +7,12 @@ exclude github.com/ethereum/go-ethereum v1.10.26
 exclude github.com/ethereum/go-ethereum v1.16.3
 
 require (
+	github.com/prometheus/client_golang v1.23.2
+	github.com/prometheus/client_model v0.6.2
+	github.com/stretchr/testify v1.11.1
+	github.com/supranational/blst v0.3.16
+	go.uber.org/mock v0.6.0
+	golang.org/x/crypto v0.54.0
 	lux.network/accel v1.3.4
 	lux.network/constants v1.6.7
 	lux.network/crypto v1.20.18
@@ -25,12 +31,6 @@ require (
 	lux.network/validators v1.3.6
 	lux.network/version v1.1.3
 	lux.network/warp v1.24.3
-	github.com/prometheus/client_golang v1.23.2
-	github.com/prometheus/client_model v0.6.2
-	github.com/stretchr/testify v1.11.1
-	github.com/supranational/blst v0.3.16
-	go.uber.org/mock v0.6.0
-	golang.org/x/crypto v0.52.0
 )
 
 require (
@@ -84,40 +84,20 @@ require (
 	github.com/golang/snappy v1.0.0 // indirect
 	github.com/google/flatbuffers v25.12.19+incompatible // indirect
 	github.com/google/go-cmp v0.7.0 // indirect
-	github.com/google/uuid v1.6.0 // indirect
+	github.com/google/uuid v1.6.1-0.20241114170450-2d3c2a9cc518 // indirect
 	github.com/gorilla/rpc v1.2.1 // indirect
 	github.com/grandcat/zeroconf v1.0.0 // indirect
 	github.com/gtank/merlin v0.1.1 // indirect
 	github.com/gtank/ristretto255 v0.2.0 // indirect
-	github.com/hanzoai/vfs v0.4.3 // indirect
 	github.com/hanzos3/crc64nvme v1.1.2 // indirect
 	github.com/hanzos3/go v1.0.2 // indirect
 	github.com/hanzos3/md5-simd v1.1.3 // indirect
 	github.com/holiman/uint256 v1.3.2 // indirect
-	github.com/klauspost/compress v1.18.6 // indirect
+	github.com/klauspost/compress v1.19.1 // indirect
 	github.com/klauspost/cpuid/v2 v2.3.0 // indirect
 	github.com/klauspost/crc32 v1.3.0 // indirect
 	github.com/kr/pretty v0.3.1 // indirect
 	github.com/kr/text v0.2.0 // indirect
-	lux.network/age v1.6.1 // indirect
-	lux.network/atomic v1.1.1 // indirect
-	lux.network/cache v1.3.7 // indirect
-	lux.network/compress v0.1.5 // indirect
-	lux.network/concurrent v0.1.3 // indirect
-	lux.network/container v0.2.7 // indirect
-	lux.network/corona v0.10.8 // indirect
-	lux.network/crypto/ipa v1.2.5 // indirect
-	lux.network/geth v1.20.7 // indirect
-	lux.network/lens v0.2.4 // indirect
-	lux.network/mdns v0.2.2 // indirect
-	lux.network/mlwe v0.3.1 // indirect
-	lux.network/mock v0.2.1 // indirect
-	lux.network/pq v1.1.3 // indirect
-	lux.network/sampler v1.2.1 // indirect
-	lux.network/utils v1.3.4 // indirect
-	lux.network/vm v1.3.22 // indirect
-	lux.network/zap v1.2.13 // indirect
-	lux.network/zapdb v1.10.8 // indirect
 	github.com/mattn/go-colorable v0.1.15 // indirect
 	github.com/mattn/go-isatty v0.0.22 // indirect
 	github.com/miekg/dns v1.1.72 // indirect
@@ -135,24 +115,48 @@ require (
 	github.com/syndtr/goleveldb v1.0.1-0.20220721030215-126854af5e6d // indirect
 	github.com/tinylib/msgp v1.6.4 // indirect
 	github.com/x448/float16 v0.8.4 // indirect
+	github.com/zap-proto/go v1.3.0 // indirect
 	github.com/zeebo/blake3 v0.2.4 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
 	go.opentelemetry.io/otel v1.44.0 // indirect
+	go.opentelemetry.io/otel/log v0.20.0 // indirect
 	go.opentelemetry.io/otel/metric v1.44.0 // indirect
+	go.opentelemetry.io/otel/sdk v1.44.0 // indirect
+	go.opentelemetry.io/otel/sdk/log v0.20.0 // indirect
 	go.opentelemetry.io/otel/trace v1.44.0 // indirect
 	go.yaml.in/yaml/v2 v2.4.4 // indirect
 	go.yaml.in/yaml/v3 v3.0.4 // indirect
 	golang.org/x/exp v0.0.0-20260529124908-c761662dc8c9 // indirect
-	golang.org/x/mod v0.36.0 // indirect
-	golang.org/x/net v0.55.0 // indirect
-	golang.org/x/sync v0.20.0 // indirect
-	golang.org/x/sys v0.45.0 // indirect
-	golang.org/x/text v0.37.0 // indirect
-	golang.org/x/tools v0.45.0 // indirect
+	golang.org/x/mod v0.37.0 // indirect
+	golang.org/x/net v0.57.0 // indirect
+	golang.org/x/sync v0.22.0 // indirect
+	golang.org/x/sys v0.47.0 // indirect
+	golang.org/x/text v0.40.0 // indirect
+	golang.org/x/tools v0.47.0 // indirect
 	gonum.org/v1/gonum v0.17.0 // indirect
-	google.golang.org/protobuf v1.36.11 // indirect
+	google.golang.org/protobuf v1.36.12-0.20260120151049-f2248ac996af // indirect
 	gopkg.in/natefinch/lumberjack.v2 v2.2.1 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
+	hanzo.ai/vfs v0.7.3 // indirect
+	lux.network/age v1.6.1 // indirect
+	lux.network/atomic v1.1.1 // indirect
+	lux.network/cache v1.3.7 // indirect
+	lux.network/compress v0.1.5 // indirect
+	lux.network/concurrent v0.1.3 // indirect
+	lux.network/container v0.2.8 // indirect
+	lux.network/corona v0.10.8 // indirect
+	lux.network/crypto/ipa v1.2.5 // indirect
+	lux.network/geth v1.20.7 // indirect
+	lux.network/lens v0.2.4 // indirect
+	lux.network/mdns v0.2.2 // indirect
+	lux.network/mlwe v0.3.1 // indirect
+	lux.network/mock v0.2.1 // indirect
+	lux.network/pq v1.1.3 // indirect
+	lux.network/sampler v1.2.1 // indirect
+	lux.network/util v1.3.7 // indirect
+	lux.network/vm v1.3.22 // indirect
+	lux.network/zap v1.2.13 // indirect
+	lux.network/zapdb v1.10.8 // indirect
 )
 
 exclude google.golang.org/genproto v0.0.0-20230410155749-daa745c078e1
