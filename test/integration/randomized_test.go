@@ -11,10 +11,10 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/luxfi/consensus/ai"
-	"github.com/luxfi/consensus/core"
-	"github.com/luxfi/consensus/protocol/quasar"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/ai"
+	"lux.network/consensus/core"
+	"lux.network/consensus/protocol/quasar"
+	"lux.network/ids"
 )
 
 // ==================== Mersenne Twister PRNG ====================

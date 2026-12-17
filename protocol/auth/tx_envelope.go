@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/luxfi/consensus/config"
+	"lux.network/consensus/config"
 )
 
 // tx_envelope.go — the canonical TxAuthEnvelope plus its signing-digest,

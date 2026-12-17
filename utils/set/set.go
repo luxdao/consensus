@@ -1,6 +1,6 @@
 package set
 
-import "github.com/luxfi/math/set"
+import "lux.network/math/set"
 
 // Re-export set types from math package
 // Generic type aliases work natively in Go 1.23+

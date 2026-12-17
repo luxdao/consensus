@@ -17,7 +17,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // TestRED_BootstrapBandHasNoParentBinding — bootstrap_accept.go:139 gates the

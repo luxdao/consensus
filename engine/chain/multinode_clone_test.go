@@ -24,9 +24,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/consensus/config"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 // guardedNet is a persistent-vote-guard variant of simNet: each node's engine is wired to a

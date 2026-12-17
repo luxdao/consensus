@@ -3,7 +3,7 @@ package getter
 import (
 	"context"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // Getter gets blocks

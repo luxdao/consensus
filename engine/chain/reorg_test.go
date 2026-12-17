@@ -25,8 +25,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 // addTracked adds a block to the consensus DAG (mirrors what the engine does for a

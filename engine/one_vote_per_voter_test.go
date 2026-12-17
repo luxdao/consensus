@@ -7,7 +7,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/luxfi/consensus/types"
+	"lux.network/consensus/types"
 )
 
 // α is a count of distinct validators, so one node cannot reach it alone

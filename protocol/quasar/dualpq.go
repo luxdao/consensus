@@ -53,7 +53,7 @@ package quasar
 import (
 	"errors"
 
-	coronaThreshold "github.com/luxfi/threshold/protocols/corona"
+	coronaThreshold "lux.network/threshold/protocols/corona"
 )
 
 var (

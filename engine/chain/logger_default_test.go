@@ -9,10 +9,10 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/consensus/engine/chain/block"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/consensus/config"
+	"lux.network/consensus/engine/chain/block"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 // countingLogger is a live logger: it records that it was written to, and says

@@ -20,8 +20,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/consensus/engine/chain"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/engine/chain"
+	"lux.network/ids"
 )
 
 // TestTheSeamAnswersOverTheSigners holds the three quorum projections to the

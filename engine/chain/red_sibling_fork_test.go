@@ -31,7 +31,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // injectVotes delivers validator i's REAL signed accept vote (shared test key set)

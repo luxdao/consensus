@@ -38,7 +38,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // wrapperNode is one tracked block in the read-only ancestry: its outer parent, its

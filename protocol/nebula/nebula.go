@@ -4,9 +4,9 @@ import (
 	"context"
 	"time"
 
-	"github.com/luxfi/consensus/protocol/field"
-	"github.com/luxfi/consensus/protocol/prism"
-	"github.com/luxfi/consensus/protocol/wave"
+	"lux.network/consensus/protocol/field"
+	"lux.network/consensus/protocol/prism"
+	"lux.network/consensus/protocol/wave"
 )
 
 // VID represents a vertex identifier in the DAG

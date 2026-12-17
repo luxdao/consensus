@@ -2,7 +2,7 @@
 package validatorsmock
 
 import (
-	"github.com/luxfi/validators/validatorsmock"
+	"lux.network/validators/validatorsmock"
 	"go.uber.org/mock/gomock"
 )
 

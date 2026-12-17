@@ -20,7 +20,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // ErrUnknownVoteBinding is returned when parsing an unrecognized VoteBinding name.

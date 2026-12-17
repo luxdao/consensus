@@ -11,10 +11,10 @@ import (
 	"os"
 	"testing"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/mldsa"
-	"github.com/luxfi/crypto/mlkem"
-	"github.com/luxfi/ids"
+	"lux.network/crypto/bls"
+	"lux.network/crypto/mldsa"
+	"lux.network/crypto/mlkem"
+	"lux.network/ids"
 )
 
 type normativeVectors struct {

@@ -15,7 +15,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // ErrQCWireCorrupt is returned by the decoder on any structural defect.

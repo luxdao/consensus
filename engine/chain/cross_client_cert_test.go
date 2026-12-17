@@ -26,8 +26,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/ids"
+	"lux.network/crypto/bls"
+	"lux.network/ids"
 	blst "github.com/supranational/blst/bindings/go"
 )
 

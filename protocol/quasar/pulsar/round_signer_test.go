@@ -18,7 +18,7 @@ import (
 	"bytes"
 	"testing"
 
-	pulsarlib "github.com/luxfi/pulsar/pkg/pulsar"
+	pulsarlib "lux.network/pulsar/pkg/pulsar"
 )
 
 func init() {

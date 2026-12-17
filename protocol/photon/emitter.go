@@ -4,7 +4,7 @@ import (
 	"crypto/rand"
 	"encoding/binary"
 
-	"github.com/luxfi/consensus/core/types"
+	"lux.network/consensus/core/types"
 )
 
 // Emitter emits consensus messages

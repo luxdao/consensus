@@ -7,12 +7,12 @@ import (
 	"context"
 	"testing"
 
-	consensusruntime "github.com/luxfi/consensus/runtime"
-	validators "github.com/luxfi/consensus/validator"
-	"github.com/luxfi/ids"
-	log "github.com/luxfi/log"
-	"github.com/luxfi/runtime"
-	luxvalidators "github.com/luxfi/validators"
+	consensusruntime "lux.network/consensus/runtime"
+	validators "lux.network/consensus/validator"
+	"lux.network/ids"
+	log "lux.network/log"
+	"lux.network/runtime"
+	luxvalidators "lux.network/validators"
 )
 
 var (

@@ -18,7 +18,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // TestRegisterRefusesATotalThatWraps holds the admission door's arithmetic. The

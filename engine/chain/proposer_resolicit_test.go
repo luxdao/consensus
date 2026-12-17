@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // TestProposerRebuild_ReSolicitsOwnUndecidedProposal drives two build passes for

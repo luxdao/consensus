@@ -96,7 +96,7 @@ import (
 	"errors"
 	"fmt"
 
-	coronaThreshold "github.com/luxfi/threshold/protocols/corona"
+	coronaThreshold "lux.network/threshold/protocols/corona"
 )
 
 // consensusCertVersion pins the envelope struct/wire version. A bump is

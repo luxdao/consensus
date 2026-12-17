@@ -44,7 +44,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // probeOnAcceptBlock runs a hook at the instant the VM accepts, which is inside the same

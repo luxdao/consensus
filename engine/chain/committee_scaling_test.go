@@ -32,8 +32,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/config"
+	"lux.network/ids"
 )
 
 // genuineParams builds the config of a REAL n-validator chain: the sample K and

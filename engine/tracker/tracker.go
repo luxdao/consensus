@@ -1,7 +1,7 @@
 package tracker
 
 import (
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // Tracker tracks consensus state

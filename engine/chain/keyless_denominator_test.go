@@ -6,8 +6,8 @@ package chain
 import (
 	"testing"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/config"
+	"lux.network/ids"
 )
 
 // keylessSet is a StakeSource whose members are split into those that hold a key

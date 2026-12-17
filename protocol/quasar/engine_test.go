@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/consensus/core/dag"
+	"lux.network/consensus/config"
+	"lux.network/consensus/core/dag"
 )
 
 // mockStore is a simple mock implementation for testing

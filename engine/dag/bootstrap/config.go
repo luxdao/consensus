@@ -3,9 +3,9 @@ package bootstrap
 import (
 	"context"
 
-	"github.com/luxfi/consensus/engine/dag/getter"
-	"github.com/luxfi/consensus/engine/dag/state"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/engine/dag/getter"
+	"lux.network/consensus/engine/dag/state"
+	"lux.network/ids"
 )
 
 // Config configures the DAG bootstrapper

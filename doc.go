@@ -29,7 +29,7 @@ The Quasar family comprises:
 
 # Usage
 
-	import "github.com/luxfi/consensus"
+	import "lux.network/consensus"
 
 	chain := consensus.NewChain(consensus.DefaultConfig())
 	if err := chain.Start(ctx); err != nil {

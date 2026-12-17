@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/config"
+	"lux.network/consensus/config"
 )
 
 // TestGenerateCert_RefusesPartialTriple is the CR-10 regression: under a

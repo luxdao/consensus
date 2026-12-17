@@ -33,7 +33,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // twoHeightLedger builds a certified ledger holding a contiguous two-height chain:

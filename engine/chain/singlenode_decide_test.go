@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/consensus/config"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 // singleSelfSampler is a ValidatorSampler for a genuinely single-validator chain: the only

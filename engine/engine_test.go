@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/types"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/types"
+	"lux.network/ids"
 	"github.com/stretchr/testify/require"
 )
 

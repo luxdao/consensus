@@ -44,7 +44,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // TestRedIndep_ReserveSlotUnit pins the funnel's exact contract.

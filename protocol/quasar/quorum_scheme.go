@@ -23,8 +23,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/crypto/mldsa"
-	magnetar "github.com/luxfi/magnetar/ref/go/pkg/magnetar"
+	"lux.network/crypto/mldsa"
+	magnetar "lux.network/magnetar/ref/go/pkg/magnetar"
 )
 
 // QuorumSchemeID names the signature scheme a single quorum-certificate

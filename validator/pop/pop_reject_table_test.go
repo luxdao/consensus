@@ -24,8 +24,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/ids"
+	"lux.network/crypto/bls"
+	"lux.network/ids"
 )
 
 // mustHex is the corpus's spelling of a fixed byte string.

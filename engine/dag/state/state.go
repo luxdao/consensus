@@ -4,9 +4,9 @@ import (
 	"context"
 	"sync"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	log "github.com/luxfi/log"
+	"lux.network/database"
+	"lux.network/ids"
+	log "lux.network/log"
 )
 
 // State represents DAG state

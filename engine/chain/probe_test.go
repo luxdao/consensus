@@ -27,8 +27,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 // newStakeWeightedRuntime builds a started Runtime for `self` with BOTH a vote

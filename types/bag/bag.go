@@ -12,7 +12,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/luxfi/math/set"
+	"lux.network/math/set"
 )
 
 const minBagSize = 16

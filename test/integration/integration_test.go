@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/luxfi/consensus/ai"
-	"github.com/luxfi/consensus/protocol/quasar"
+	"lux.network/consensus/ai"
+	"lux.network/consensus/protocol/quasar"
 )
 
 func TestAIConsensusIntegration(t *testing.T) {

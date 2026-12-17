@@ -5,9 +5,9 @@
 package validators
 
 import (
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/validators"
+	"lux.network/crypto/bls"
+	"lux.network/math/set"
+	"lux.network/validators"
 )
 
 // Sortable is an alias for validators.Sortable

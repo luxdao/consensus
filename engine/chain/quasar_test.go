@@ -12,10 +12,10 @@ import (
 	"crypto/rand"
 	"testing"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/consensus/protocol/quasar"
-	"github.com/luxfi/crypto/mldsa"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/config"
+	"lux.network/consensus/protocol/quasar"
+	"lux.network/crypto/mldsa"
+	"lux.network/ids"
 )
 
 // mldsaWitnessSource is a faithful CryptoWitnessSource: it owns a real weighted

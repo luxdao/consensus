@@ -8,8 +8,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/config"
+	"lux.network/ids"
 )
 
 // flatSet is a StakeSource over n seats of equal weight, every one of them keyed.

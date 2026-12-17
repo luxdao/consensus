@@ -14,8 +14,8 @@ import (
 	reflect "reflect"
 	time "time"
 
-	block "github.com/luxfi/consensus/engine/chain/block"
-	ids "github.com/luxfi/ids"
+	block "lux.network/consensus/engine/chain/block"
+	ids "lux.network/ids"
 	gomock "go.uber.org/mock/gomock"
 )
 

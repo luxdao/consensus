@@ -26,7 +26,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // hintSeedCase is one fresh-process fold: the ledger is unset, the hint is this

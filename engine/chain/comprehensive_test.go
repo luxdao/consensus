@@ -12,10 +12,10 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/consensus/core"
-	"github.com/luxfi/consensus/engine/chain/block"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/config"
+	"lux.network/consensus/core"
+	"lux.network/consensus/engine/chain/block"
+	"lux.network/ids"
 )
 
 // =============================================================================

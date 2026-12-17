@@ -9,7 +9,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/luxfi/consensus/utils/ids"
+	"lux.network/consensus/utils/ids"
 )
 
 // CppNode implements NodeRunner for C++ implementation

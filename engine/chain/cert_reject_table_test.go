@@ -22,8 +22,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/config"
+	"lux.network/ids"
 )
 
 // answers is a StakeSource whose four numbers are each set by the test, so a row

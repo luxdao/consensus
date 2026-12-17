@@ -42,7 +42,7 @@ package auth
 import (
 	"fmt"
 
-	"github.com/luxfi/consensus/config"
+	"lux.network/consensus/config"
 )
 
 // WalletSchemeID is the wire byte that identifies the signature scheme a

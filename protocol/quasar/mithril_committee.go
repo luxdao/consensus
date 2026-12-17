@@ -53,7 +53,7 @@ package quasar
 import (
 	"fmt"
 
-	"github.com/luxfi/dkg/rss"
+	"lux.network/dkg/rss"
 )
 
 const (

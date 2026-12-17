@@ -9,8 +9,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/consensus/protocol/photon"
-	"github.com/luxfi/consensus/protocol/quasar"
+	"lux.network/consensus/protocol/photon"
+	"lux.network/consensus/protocol/quasar"
 )
 
 // AgentConfig holds configuration parameters for AI consensus

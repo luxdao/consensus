@@ -18,8 +18,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/config"
+	"lux.network/ids"
 )
 
 // prodParams5Fast is prodParams5 with a SHORT round timeout so the background re-poll

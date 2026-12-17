@@ -46,7 +46,7 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // attestKey identifies the finality subject: (height, inner canonical execution id). The outer

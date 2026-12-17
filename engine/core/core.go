@@ -9,8 +9,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
+	"lux.network/ids"
+	"lux.network/math/set"
 )
 
 // AppError represents an application-level error that can be returned

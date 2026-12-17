@@ -24,8 +24,8 @@ import (
 	"math/big"
 	"testing"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/constants"
+	"lux.network/consensus/config"
+	"lux.network/constants"
 )
 
 // redScaleSet is the exact task-mandated ladder plus the two simulated-weight points.

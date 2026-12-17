@@ -7,9 +7,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/consensus/core/types"
-	"github.com/luxfi/consensus/protocol/prism"
-	"github.com/luxfi/consensus/protocol/wave/fpc"
+	"lux.network/consensus/core/types"
+	"lux.network/consensus/protocol/prism"
+	"lux.network/consensus/protocol/wave/fpc"
 )
 
 // Photon represents a vote message in the consensus protocol

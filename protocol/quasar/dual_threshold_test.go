@@ -8,8 +8,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/luxfi/crypto/threshold"
-	coronaThreshold "github.com/luxfi/threshold/protocols/corona"
+	"lux.network/crypto/threshold"
+	coronaThreshold "lux.network/threshold/protocols/corona"
 	"github.com/stretchr/testify/require"
 )
 

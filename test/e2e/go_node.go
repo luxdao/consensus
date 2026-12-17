@@ -6,7 +6,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/luxfi/consensus/utils/ids"
+	"lux.network/consensus/utils/ids"
 )
 
 // GoNode implements NodeRunner for Go implementation

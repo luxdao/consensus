@@ -18,8 +18,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 // TestTier_NovaMajorityIsNotByzantineSafe states the arithmetic plainly, as a

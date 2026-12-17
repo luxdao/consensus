@@ -7,10 +7,10 @@ import (
 	"context"
 	"time"
 
-	"github.com/luxfi/consensus/engine/dag/state"
-	"github.com/luxfi/consensus/networking/sender"
-	"github.com/luxfi/ids"
-	log "github.com/luxfi/log"
+	"lux.network/consensus/engine/dag/state"
+	"lux.network/consensus/networking/sender"
+	"lux.network/ids"
+	log "lux.network/log"
 )
 
 // Getter gets vertices

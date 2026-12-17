@@ -22,8 +22,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/engine/chain/block"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/engine/chain/block"
+	"lux.network/ids"
 )
 
 // verifyOnceBlock implements block.Block such that Verify succeeds the first

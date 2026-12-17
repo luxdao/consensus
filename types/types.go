@@ -6,9 +6,9 @@ package types
 import (
 	"time"
 
-	"github.com/luxfi/consensus/core/choices"
-	coretypes "github.com/luxfi/consensus/core/types"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/core/choices"
+	coretypes "lux.network/consensus/core/types"
+	"lux.network/ids"
 )
 
 // Identifiers, named here so the block-and-vote surface reads in one vocabulary.

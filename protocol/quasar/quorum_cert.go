@@ -43,7 +43,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/consensus/config"
+	"lux.network/consensus/config"
 )
 
 // QuorumCertVersion is the wire/struct version of the weighted quorum

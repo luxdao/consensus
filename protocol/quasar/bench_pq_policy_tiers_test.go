@@ -57,8 +57,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/crypto/bls"
-	coronaThreshold "github.com/luxfi/threshold/protocols/corona"
+	"lux.network/crypto/bls"
+	coronaThreshold "lux.network/threshold/protocols/corona"
 )
 
 // ---------------------------------------------------------------------------

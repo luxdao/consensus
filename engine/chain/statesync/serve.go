@@ -26,9 +26,9 @@ import (
 	"context"
 	"errors"
 
-	"github.com/luxfi/consensus/engine/chain/block"
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/engine/chain/block"
+	"lux.network/database"
+	"lux.network/ids"
 )
 
 // Summary is what the serving path reads off a state summary: the identity a

@@ -18,10 +18,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/consensus/core/slashing"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/consensus/config"
+	"lux.network/consensus/core/slashing"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 // novaFleet is n validators with equal stake, the configuration WithStakeWeighting

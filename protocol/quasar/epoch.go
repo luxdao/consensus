@@ -34,16 +34,16 @@ import (
 	"sync"
 	"time"
 
-	coronaThreshold "github.com/luxfi/threshold/protocols/corona"
-	"github.com/luxfi/threshold/protocols/corona/keyera"
-	"github.com/luxfi/threshold/protocols/corona/primitives"
-	pulsarReshare "github.com/luxfi/threshold/protocols/corona/reshare"
-	pulsarSign "github.com/luxfi/threshold/protocols/corona/sign"
+	coronaThreshold "lux.network/threshold/protocols/corona"
+	"lux.network/threshold/protocols/corona/keyera"
+	"lux.network/threshold/protocols/corona/primitives"
+	pulsarReshare "lux.network/threshold/protocols/corona/reshare"
+	pulsarSign "lux.network/threshold/protocols/corona/sign"
 
-	"github.com/luxfi/lattice/v7/ring"
+	"lux.network/lattice/v7/ring"
 
-	"github.com/luxfi/threshold/pkg/party"
-	"github.com/luxfi/threshold/protocols/lss"
+	"lux.network/threshold/pkg/party"
+	"lux.network/threshold/protocols/lss"
 )
 
 // signQ is the Pulsar lattice prime, re-exported here so the local

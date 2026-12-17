@@ -3,7 +3,7 @@ package integration
 import (
 	"testing"
 
-	"github.com/luxfi/consensus/config"
+	"lux.network/consensus/config"
 	"github.com/stretchr/testify/require"
 )
 

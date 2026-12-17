@@ -21,7 +21,7 @@
 package pulsar
 
 import (
-	pulsarlib "github.com/luxfi/pulsar/pkg/pulsar"
+	pulsarlib "lux.network/pulsar/pkg/pulsar"
 )
 
 // SignatureCore is the secret-bearing seam. Producing the final FIPS 204

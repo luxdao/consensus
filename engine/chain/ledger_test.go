@@ -16,7 +16,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // mapDAG is a plain in-memory Ancestry — a parent/height table the fold reads. It

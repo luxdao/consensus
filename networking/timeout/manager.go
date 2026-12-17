@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/luxfi/consensus/core/router"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/core/router"
+	"lux.network/ids"
 )
 
 // Manager manages timeouts

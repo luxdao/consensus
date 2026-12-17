@@ -4,7 +4,7 @@ package dag
 import (
 	"context"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // Tx represents a transaction in the DAG

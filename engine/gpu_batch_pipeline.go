@@ -13,11 +13,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/luxfi/accel"
-	"github.com/luxfi/consensus/types"
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/mldsa"
-	"github.com/luxfi/crypto/secp256k1"
+	"lux.network/accel"
+	"lux.network/consensus/types"
+	"lux.network/crypto/bls"
+	"lux.network/crypto/mldsa"
+	"lux.network/crypto/secp256k1"
 )
 
 // GPU Batch Pipeline for ultra-low-latency consensus processing.

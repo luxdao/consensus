@@ -34,8 +34,8 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/luxfi/consensus/engine"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/engine"
+	"lux.network/ids"
 )
 
 // Block represents a block in the chain — the preference tree's node. Tracks the

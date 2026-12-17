@@ -20,7 +20,7 @@ import (
 	"encoding/binary"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // fill returns a 32-byte id whose every byte is b — recognisable at a glance in a

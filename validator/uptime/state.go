@@ -5,7 +5,7 @@
 package uptime
 
 import (
-	"github.com/luxfi/validators/uptime"
+	"lux.network/validators/uptime"
 )
 
 // State is an alias for uptime.State

@@ -27,8 +27,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/consensus/engine/chain"
+	"lux.network/consensus/config"
+	"lux.network/consensus/engine/chain"
 )
 
 var update = flag.Bool("update", false, "rewrite corpus.json from the live definitions")

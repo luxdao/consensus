@@ -6,7 +6,7 @@ package chain
 import (
 	"fmt"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // sign_gate_status.go — READ-ONLY introspection of the durable sign gate.

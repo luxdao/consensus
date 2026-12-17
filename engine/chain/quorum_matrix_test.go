@@ -26,9 +26,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/consensus/config"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 // trackMockBlock seeds a trackingMockBlock as a verified pending block (the trackingMockBlock

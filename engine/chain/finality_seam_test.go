@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 func seamBlock(n int) ids.ID {

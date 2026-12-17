@@ -4,7 +4,7 @@ package sendermock
 import (
 	"context"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // MockSender provides a mock implementation for message sending

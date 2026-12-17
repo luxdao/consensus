@@ -4,7 +4,7 @@
 // Package engine provides consensus engine implementations.
 package engine
 
-import "github.com/luxfi/consensus/core"
+import "lux.network/consensus/core"
 
 // Type aliases from core package for consensus internal use
 type (

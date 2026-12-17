@@ -6,8 +6,8 @@ package auth_test
 import (
 	"testing"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/consensus/protocol/auth"
+	"lux.network/consensus/config"
+	"lux.network/consensus/protocol/auth"
 )
 
 // TestKEMSchemeIDs_AllUseCanonicalNumbering confirms that every package

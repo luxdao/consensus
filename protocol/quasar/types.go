@@ -9,10 +9,10 @@ import (
 	"errors"
 	"time"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/mldsa"
-	magnetar "github.com/luxfi/magnetar/ref/go/pkg/magnetar"
-	coronaThreshold "github.com/luxfi/threshold/protocols/corona"
+	"lux.network/crypto/bls"
+	"lux.network/crypto/mldsa"
+	magnetar "lux.network/magnetar/ref/go/pkg/magnetar"
+	coronaThreshold "lux.network/threshold/protocols/corona"
 )
 
 // Block represents a finalized block in the Quasar consensus.

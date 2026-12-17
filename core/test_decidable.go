@@ -3,7 +3,7 @@ package core
 import (
 	"context"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // TestDecidable is a test implementation of Decidable

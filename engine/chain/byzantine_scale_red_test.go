@@ -19,8 +19,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/config"
+	"lux.network/ids"
 )
 
 // prodParams7 is the n=7 production-shaped BFT committee: K=7, α=5 (⌊2·7/3⌋+1). With two

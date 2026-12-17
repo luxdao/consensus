@@ -18,8 +18,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/luxfi/crypto/threshold"
-	coronaThreshold "github.com/luxfi/threshold/protocols/corona"
+	"lux.network/crypto/threshold"
+	coronaThreshold "lux.network/threshold/protocols/corona"
 )
 
 // GenerateDualKeys generates both BLS and Corona threshold keys for an epoch.

@@ -21,7 +21,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/config"
+	"lux.network/consensus/config"
 )
 
 // ----------------------------------------------------------------------------

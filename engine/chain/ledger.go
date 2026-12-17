@@ -25,7 +25,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // The finality safety invariants — the vocabulary of the fold. Two are genuine

@@ -46,8 +46,8 @@ import (
 	"errors"
 	"testing"
 
-	pulsarwire "github.com/luxfi/pulsar/pkg/pulsar"
-	coronaThreshold "github.com/luxfi/threshold/protocols/corona"
+	pulsarwire "lux.network/pulsar/pkg/pulsar"
+	coronaThreshold "lux.network/threshold/protocols/corona"
 )
 
 // Compile-time single-share witness. The ONLY Corona signing constructor on

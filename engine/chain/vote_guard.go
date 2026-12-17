@@ -11,7 +11,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // vote_guard.go — the DURABLE backing for the per-height non-equivocation guard.

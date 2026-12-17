@@ -9,8 +9,8 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/luxfi/consensus/engine"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/engine"
+	"lux.network/ids"
 )
 
 // DAGConsensus implements real Lux consensus for DAG structures using Photon → Wave → Prism

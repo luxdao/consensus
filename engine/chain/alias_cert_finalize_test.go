@@ -33,9 +33,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/core/slashing"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/consensus/core/slashing"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 // innerVM models the inner EXECUTION VM's accepted head — the luxfi/evm (coreth-lineage)

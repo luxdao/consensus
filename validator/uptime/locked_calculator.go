@@ -5,7 +5,7 @@
 package uptime
 
 import (
-	"github.com/luxfi/validators/uptime"
+	"lux.network/validators/uptime"
 )
 
 // LockedCalculator is an alias for uptime.LockedCalculator

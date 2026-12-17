@@ -7,7 +7,7 @@ import (
 	"crypto/rand"
 	"testing"
 
-	"github.com/luxfi/threshold/protocols/pulsar"
+	"lux.network/threshold/protocols/pulsar"
 )
 
 // signPulsarLegStock produces a stock single-key FIPS-204 ML-DSA-65 signature

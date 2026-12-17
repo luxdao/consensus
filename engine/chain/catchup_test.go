@@ -20,9 +20,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/luxfi/consensus/engine/chain/block"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/consensus/engine/chain/block"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 // catchupVM is a faithful test VM: ParseBlock returns the same *verifyOnceBlock that

@@ -14,7 +14,7 @@ import (
 	"math"
 	"testing"
 
-	pulsarlib "github.com/luxfi/pulsar/pkg/pulsar"
+	pulsarlib "lux.network/pulsar/pkg/pulsar"
 )
 
 // TestFinalize_RejectsOversizedPartyID drives the real Round1 -> Round2 ->

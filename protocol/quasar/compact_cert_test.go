@@ -27,7 +27,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/crypto/bls"
+	"lux.network/crypto/bls"
 )
 
 // ----------------------------------------------------------------------------

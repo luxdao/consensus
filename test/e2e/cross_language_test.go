@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/utils/ids"
+	"lux.network/consensus/utils/ids"
 )
 
 // TestCrossLanguageConsensus is the ultimate E2E test:

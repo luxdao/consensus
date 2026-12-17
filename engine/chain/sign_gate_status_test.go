@@ -16,8 +16,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 // capturingLogger records Info lines and delegates the rest of the ~35-method log.Logger

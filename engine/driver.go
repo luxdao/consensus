@@ -9,13 +9,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/consensus/core/types"
-	"github.com/luxfi/consensus/protocol/focus"
-	"github.com/luxfi/consensus/protocol/prism"
-	"github.com/luxfi/consensus/protocol/wave"
-	"github.com/luxfi/consensus/protocol/wave/fpc"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/config"
+	"lux.network/consensus/core/types"
+	"lux.network/consensus/protocol/focus"
+	"lux.network/consensus/protocol/prism"
+	"lux.network/consensus/protocol/wave"
+	"lux.network/consensus/protocol/wave/fpc"
+	"lux.network/ids"
 )
 
 var ErrNoTransport = errors.New("no real transport configured: SimpleTransport cannot send vote requests over the network")

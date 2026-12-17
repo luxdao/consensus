@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/luxfi/consensus/config"
+	"lux.network/consensus/config"
 )
 
 // An unknown network must be refused, not silently answered with some other

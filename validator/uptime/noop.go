@@ -2,7 +2,7 @@
 package uptime
 
 import (
-	"github.com/luxfi/validators/uptime"
+	"lux.network/validators/uptime"
 )
 
 // Calculator is an alias for uptime.Calculator

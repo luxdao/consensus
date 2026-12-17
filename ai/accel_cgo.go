@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/accel/ops/consensus"
+	"lux.network/accel/ops/consensus"
 )
 
 // Backend provides GPU-accelerated consensus using luxfi/accel.

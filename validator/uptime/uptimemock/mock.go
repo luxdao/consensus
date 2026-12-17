@@ -2,7 +2,7 @@
 package uptimemock
 
 import (
-	"github.com/luxfi/validators/uptime/uptimemock"
+	"lux.network/validators/uptime/uptimemock"
 )
 
 // MockUptimeTracker is an alias for uptimemock.MockUptimeTracker

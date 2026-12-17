@@ -21,8 +21,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/luxfi/consensus/engine/chain/block"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/engine/chain/block"
+	"lux.network/ids"
 )
 
 // advancingVM is catchupVM plus the one property a real EVM has and the plain mock does

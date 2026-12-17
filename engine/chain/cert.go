@@ -46,10 +46,10 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/luxfi/consensus/config"
-	validators "github.com/luxfi/consensus/validator"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math"
+	"lux.network/consensus/config"
+	validators "lux.network/consensus/validator"
+	"lux.network/ids"
+	"lux.network/math"
 )
 
 // QuorumCertVersion is the wire/struct version of the engine-level quorum

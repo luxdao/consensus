@@ -6,7 +6,7 @@ package chain
 import (
 	"testing"
 
-	"github.com/luxfi/consensus/config"
+	"lux.network/consensus/config"
 )
 
 // TestNovaQuorum_Table pins the Nova-tier thresholds at n∈{1..5} — the "scale

@@ -6,7 +6,7 @@ package chain
 import (
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // TestAuthenticatedVote_IsRefused pins the tombstone: transport identity does not

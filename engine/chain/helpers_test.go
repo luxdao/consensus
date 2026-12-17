@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/consensus/engine/chain/block"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/config"
+	"lux.network/consensus/engine/chain/block"
+	"lux.network/ids"
 )
 
 // -----------------------------------------------------------------------------

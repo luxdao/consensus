@@ -10,7 +10,7 @@ package chain
 import (
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // TestDecisionDegradesToTheOuterID pins the rule itself. Degrading an absent

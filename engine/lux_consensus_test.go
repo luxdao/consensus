@@ -7,8 +7,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/luxfi/consensus/protocol/prism"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/protocol/prism"
+	"lux.network/ids"
 	"github.com/stretchr/testify/require"
 )
 

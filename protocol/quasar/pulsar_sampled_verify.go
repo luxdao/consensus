@@ -62,7 +62,7 @@ import (
 	"bytes"
 	"errors"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // KeygenModeMithrilRSS is the dealerless Replicated-Secret-Sharing (Mithril,

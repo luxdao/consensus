@@ -9,7 +9,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/luxfi/consensus/config"
+	"lux.network/consensus/config"
 )
 
 // canonicalTxAuth returns a deeply non-zero TxAuthEnvelope fixture used

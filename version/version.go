@@ -2,7 +2,7 @@
 package version
 
 import (
-	"github.com/luxfi/version"
+	"lux.network/version"
 )
 
 // Application re-exports version.Application.

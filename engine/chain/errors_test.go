@@ -13,10 +13,10 @@ import (
 	dto "github.com/prometheus/client_model/go"
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/consensus/engine/chain/block"
-	"github.com/luxfi/consensus/engine/chain/chaintest"
-	"github.com/luxfi/consensus/types/bag"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/engine/chain/block"
+	"lux.network/consensus/engine/chain/chaintest"
+	"lux.network/consensus/types/bag"
+	"lux.network/ids"
 )
 
 var (

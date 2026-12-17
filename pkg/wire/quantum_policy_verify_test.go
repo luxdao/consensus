@@ -6,9 +6,9 @@ package wire
 import (
 	"testing"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/consensus/protocol/quasar"
-	"github.com/luxfi/crypto/bls"
+	"lux.network/consensus/config"
+	"lux.network/consensus/protocol/quasar"
+	"lux.network/crypto/bls"
 	"github.com/stretchr/testify/require"
 )
 

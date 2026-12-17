@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/config"
+	"lux.network/ids"
 )
 
 // siblingParams is the 5-seat, α=4 committee with a 400 ms round: a 200 ms settle

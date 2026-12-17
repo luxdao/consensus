@@ -8,7 +8,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/luxfi/consensus/utils/ids"
+	"lux.network/consensus/utils/ids"
 )
 
 // RustNode implements NodeRunner for Rust implementation

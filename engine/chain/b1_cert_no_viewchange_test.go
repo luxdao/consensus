@@ -21,7 +21,7 @@ package chain
 import (
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 func TestB1_CertFinalizesWithoutViewChange_OneProposerPerHeight(t *testing.T) {

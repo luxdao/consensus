@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/mldsa"
+	"lux.network/crypto/bls"
+	"lux.network/crypto/mldsa"
 )
 
 // =============================================================================

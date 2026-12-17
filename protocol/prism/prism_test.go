@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 func TestProposeAddsVertex(t *testing.T) {

@@ -6,7 +6,7 @@ package tracker
 import (
 	"time"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // Tracker tracks system resource usage caused by each peer

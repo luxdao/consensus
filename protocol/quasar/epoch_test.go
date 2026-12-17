@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	coronaThreshold "github.com/luxfi/threshold/protocols/corona"
+	coronaThreshold "lux.network/threshold/protocols/corona"
 	"github.com/stretchr/testify/require"
 )
 

@@ -24,7 +24,7 @@ import (
 	"errors"
 	"testing"
 
-	magnetar "github.com/luxfi/magnetar/ref/go/pkg/magnetar"
+	magnetar "lux.network/magnetar/ref/go/pkg/magnetar"
 )
 
 // slhParam is the SLH-DSA-192s parameter byte the Magnetar leg is built under.

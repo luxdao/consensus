@@ -19,7 +19,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // catchupCertAt assembles a genuine cert for an arbitrary (height, id, parent),

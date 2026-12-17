@@ -17,7 +17,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // errNoSigner is what a node with no usable signing key answers with.

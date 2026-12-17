@@ -21,7 +21,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // FuzzQuorumCertCodec feeds arbitrary bytes to the decoder (must not panic / must

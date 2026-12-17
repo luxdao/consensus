@@ -24,7 +24,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // ErrNoDescent means this node cannot serve the requested position: it never

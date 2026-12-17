@@ -19,9 +19,9 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/luxfi/consensus/engine/chain/block"
+	"lux.network/consensus/engine/chain/block"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 const staleHint = uint64(1000)

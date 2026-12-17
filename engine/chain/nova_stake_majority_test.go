@@ -18,9 +18,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/config"
+	"lux.network/constants"
+	"lux.network/ids"
 )
 
 const (

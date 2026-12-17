@@ -34,7 +34,7 @@ import (
 	"path/filepath"
 	"sort"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 const (

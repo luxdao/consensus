@@ -34,10 +34,10 @@ import (
 	"encoding/hex"
 	"errors"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/consensus/engine/chain"
-	validators "github.com/luxfi/consensus/validator"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/config"
+	"lux.network/consensus/engine/chain"
+	validators "lux.network/consensus/validator"
+	"lux.network/ids"
 )
 
 // verdictEpoch is the P-chain epoch every case is decided at. The sets here do

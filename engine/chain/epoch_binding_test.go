@@ -23,7 +23,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // epochStakeSource is a height-aware test StakeSource: it returns the weighted

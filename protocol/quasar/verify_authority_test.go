@@ -15,8 +15,8 @@ package quasar
 import (
 	"testing"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/crypto/bls"
+	"lux.network/consensus/config"
+	"lux.network/crypto/bls"
 )
 
 // TestQuasarCertVerify_StructuralOnly_IsNotFinalizationAuthority locks the

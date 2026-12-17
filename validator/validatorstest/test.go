@@ -2,7 +2,7 @@
 package validatorstest
 
 import (
-	"github.com/luxfi/validators/validatorstest"
+	"lux.network/validators/validatorstest"
 )
 
 // State is an alias for validatorstest.State

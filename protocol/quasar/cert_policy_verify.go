@@ -36,11 +36,11 @@ package quasar
 // config.CertPolicy; the latter in the verify<Leg>Leg helpers below.
 
 import (
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/mldsa"
-	magnetar "github.com/luxfi/magnetar/ref/go/pkg/magnetar"
-	coronaThreshold "github.com/luxfi/threshold/protocols/corona"
+	"lux.network/consensus/config"
+	"lux.network/crypto/bls"
+	"lux.network/crypto/mldsa"
+	magnetar "lux.network/magnetar/ref/go/pkg/magnetar"
+	coronaThreshold "lux.network/threshold/protocols/corona"
 )
 
 // CertKeys bundles the per-leg verification keys a verifier needs. A nil

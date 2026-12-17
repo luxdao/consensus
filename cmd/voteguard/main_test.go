@@ -8,7 +8,7 @@ import (
 	"hash/crc32"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // encodeV3 mirrors engine/chain/vote_guard.go encodeVoteGuard so the round-trip test pins the

@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/crypto/banderwagon"
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/threshold"
+	"lux.network/consensus/config"
+	"lux.network/crypto/banderwagon"
+	"lux.network/crypto/bls"
+	"lux.network/crypto/threshold"
 )
 
 // validStateRoot returns a 32-byte slice that is a valid banderwagon point

@@ -22,8 +22,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 // recordingSampler answers with a fixed set and remembers what it was asked.

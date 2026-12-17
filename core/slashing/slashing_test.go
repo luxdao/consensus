@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 func nodeID(b byte) ids.NodeID {

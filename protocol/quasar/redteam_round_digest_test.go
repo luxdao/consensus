@@ -12,7 +12,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/luxfi/consensus/config"
+	"lux.network/consensus/config"
 )
 
 // roundDigestInputs holds a fully populated round-digest input set with

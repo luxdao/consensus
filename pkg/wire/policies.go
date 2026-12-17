@@ -10,11 +10,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/consensus/protocol/quasar"
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/mldsa"
-	coronaThreshold "github.com/luxfi/threshold/protocols/corona"
+	"lux.network/consensus/config"
+	"lux.network/consensus/protocol/quasar"
+	"lux.network/crypto/bls"
+	"lux.network/crypto/mldsa"
+	coronaThreshold "lux.network/threshold/protocols/corona"
 )
 
 // maxCandidates is the upper bound on tracked candidates per policy instance.

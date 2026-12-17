@@ -28,7 +28,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/luxfi/consensus/config"
+	"lux.network/consensus/config"
 )
 
 // QBlock is a single Q-Chain finality block per HIP-0079 §"Q-Block structure".

@@ -1,6 +1,6 @@
 package ids
 
-import "github.com/luxfi/ids"
+import "lux.network/ids"
 
 // Re-export IDs types
 type (

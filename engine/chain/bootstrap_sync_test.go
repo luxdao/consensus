@@ -23,7 +23,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // feedBootstrap feeds gap blocks oldest-first through AcceptBootstrapBlock, exactly

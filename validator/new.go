@@ -2,7 +2,7 @@
 package validators
 
 import (
-	"github.com/luxfi/validators"
+	"lux.network/validators"
 )
 
 // NewManager creates a new validator manager

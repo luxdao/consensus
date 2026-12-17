@@ -11,17 +11,17 @@ import (
 
 	"crypto/rand"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/mldsa"
-	"github.com/luxfi/crypto/threshold"
-	_ "github.com/luxfi/threshold/scheme/bls" // Register BLS threshold scheme
+	"lux.network/crypto/bls"
+	"lux.network/crypto/mldsa"
+	"lux.network/crypto/threshold"
+	_ "lux.network/threshold/scheme/bls" // Register BLS threshold scheme
 
 	// Pulsar threshold is the corrected lattice kernel that replaced
 	// upstream Nasua. Type aliasing preserves the historical
 	// `coronaThreshold` identifier so this file's signing routines
 	// (Round1/Round2/Finalize) stay byte-stable while the underlying
 	// types come from pulsar/threshold.
-	coronaThreshold "github.com/luxfi/threshold/protocols/corona"
+	coronaThreshold "lux.network/threshold/protocols/corona"
 )
 
 // Buffer pools for hot paths - reduces GC pressure during signing/verification

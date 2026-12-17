@@ -25,9 +25,9 @@ import (
 	"sort"
 	"sync"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/consensus/core/dag"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/config"
+	"lux.network/consensus/core/dag"
+	"lux.network/ids"
 	"golang.org/x/crypto/sha3"
 )
 

@@ -53,7 +53,7 @@
 //   - which finality posture requires it       → pulsar_sampled_policy.go
 package quasar
 
-import "github.com/luxfi/ids"
+import "lux.network/ids"
 
 // PulsarCommitteeCert is one sampled dealerless-Mithril committee's contribution:
 // a single ORDINARY FIPS-204 ML-DSA group signature over the canonical sampled

@@ -6,7 +6,7 @@ package chain
 import (
 	"testing"
 
-	"github.com/luxfi/consensus/config"
+	"lux.network/consensus/config"
 )
 
 // TestBFTCommittee_ClampsOversizedPresetToLiveSet is the regression for the

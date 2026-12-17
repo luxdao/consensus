@@ -24,8 +24,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/config"
+	"lux.network/ids"
 )
 
 // mainnetStormParams5VC is the storm-tuned 5-node harness base with the REAL MainnetParams sample
