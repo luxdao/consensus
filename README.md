@@ -256,4 +256,4 @@ GOWORK=off go test -bench=. ./bench/
 
 ## License
 
-BSD 3-Clause. See LICENSE.
+Licensed under either of the [Apache License 2.0](LICENSE-APACHE) or the [MIT License](LICENSE-MIT), at your option (`Apache-2.0 OR MIT`).

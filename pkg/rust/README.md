@@ -56,4 +56,4 @@ engine.stop().unwrap();
 
 ## License
 
-Lux Ecosystem License 1.2 — see the `LICENSE` file.
+Licensed under either of the Apache License 2.0 (`LICENSE-APACHE`) or the MIT License (`LICENSE-MIT`), at your option (`Apache-2.0 OR MIT`).

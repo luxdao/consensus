@@ -8,7 +8,7 @@ version = "1.22.0"
 description = "Python bindings for Lux Consensus C library with optional MLX GPU acceleration"
 authors = [{name = "Lux Industries Inc."}]
 requires-python = ">=3.8"
-license = "Apache-2.0"
+license = "Apache-2.0 OR MIT"
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",

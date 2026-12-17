@@ -208,7 +208,7 @@ Assessment" block in `LLM.md`.
 
 ## License
 
-MIT License - See [LICENSE](../../LICENSE) for details.
+Licensed under either of the [Apache License 2.0](../../LICENSE-APACHE) or the [MIT License](../../LICENSE-MIT), at your option (`Apache-2.0 OR MIT`).
 
 ## Contributing
 
