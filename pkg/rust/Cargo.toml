@@ -1,8 +1,8 @@
 [package]
 name = "lux-consensus"
-version = "1.23.1"
+version = "1.24.0"
 edition = "2021"
-description = "Lux Consensus SDK — pure-Rust Quasar post-quantum probabilistic consensus (Wave / FPC / Photon / Focus / Quasar PQ finality via hybrid BLS12-381 + Pulsar = P3Q)"
+description = "Lux Consensus SDK — pure-Rust Quasar post-quantum consensus (Wave / FPC / Photon / Focus / versioned ML-DSA-65 + Corona PQ finality)"
 license = "Apache-2.0 OR MIT"
 repository = "https://github.com/luxfi/consensus"
 homepage = "https://lux.network"
@@ -20,8 +20,11 @@ rustdoc-args = ["--cfg", "docsrs"]
 hex = "0.4"
 libc = "0.2"
 
-# BLS12-381 signatures for Quasar consensus
+# BLS12-381 signatures (historical pre-upgrade v3 certificate verification)
 blst = "0.3"
+
+# FIPS 204 ML-DSA-65 signatures for versioned v4 PQ Quasar consensus votes & certs
+ml-dsa = { version = "0.1", default-features = false, features = ["alloc", "getrandom"] }
 
 # Optional GPU acceleration dependencies
 # MLX (Apple Silicon) - via C++ bindings

@@ -70,6 +70,9 @@ pub mod finality;
 // accepted. Held to `engine/chain/cert.go` by tests/cert.rs.
 pub mod cert;
 pub mod pop;
+// Versioned Post-Quantum ML-DSA-65 votes, QuorumCerts (v4), and Corona
+// threshold finality certificates. Held byte-identical to `engine/chain/cert_pq.go`.
+pub mod pq;
 
 // The vote plane: what one validator puts on the wire, and the tally that turns
 // what arrives into a certificate. It states no accept rule of its own — the
@@ -108,6 +111,15 @@ pub use crate::photon::*;
 pub use crate::quasar::*;
 pub use crate::types::*;
 pub use crate::vote::{SignedVote, Slot, Tally, VoteTransport, VOTE};
+pub use crate::pq::{
+    canonical_corona_message, canonical_pq_vote_message, pq_pop_claim, pq_slot_read,
+    read_pq_vote_message, verify_pq_pop, verify_versioned_weighted, CoronaThresholdCert,
+    CoronaVerifier, PqActivationPolicy, PqCertError, PqQuorumCert, PqSignedVote, PqSigningKey,
+    PqSuite, PqTally, PqValidatorSet, PqVote, CORONA_CERT_MAGIC, CORONA_THRESHOLD_CONTEXT,
+    CORONA_THRESHOLD_MESSAGE_LEN, CORONA_THRESHOLD_TAG, PQ_POP_CONTEXT, PQ_PUBLIC_KEY_LEN,
+    PQ_SIGNATURE_LEN, PQ_VOTE_CONTEXT, PQ_VOTE_MESSAGE_LEN, PQ_VOTE_PAYLOAD_LEN, PQ_VOTE_TAG,
+    QC_CORONA_THRESHOLD, QUORUM_CERT_VERSION_PQ,
+};
 pub use crate::wave::*;
 
 // ============= TYPES MODULE =============
